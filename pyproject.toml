@@ -4,6 +4,9 @@ name = "urbandata-fr"
 requires-python = ">=3.10"
 version = "0.1.0"
 
+[project.scripts]
+urbandata-fr = "urbandata_fr.cli:main"
+
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
@@ -44,7 +47,7 @@ pre-commit-install = "pre-commit install"
 
 [tool.pytest.ini_options]
 pythonpath = ["src"]
-testpaths = ["tests", "marimo_template"]
+testpaths = ["tests"]
 
 [tool.ruff]
 line-length = 100

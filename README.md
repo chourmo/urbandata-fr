@@ -25,19 +25,19 @@ Les commandes se lancent depuis le dossier du projet.
 Lister les AOM, types de données et formats disponibles :
 
 ```bash
-pixi run python -m urbandata_fr.cli --list-filters
+pixi run urbandata-fr --list-filters
 ```
 
 Voir, sans télécharger, les GTFS les plus récents des AOM des Bouches-du-Rhône :
 
 ```bash
-pixi run python -m urbandata_fr.cli --aom-departement 13 --format GTFS --last --dry-run
+pixi run urbandata-fr --aom-departement 13 --format GTFS --last --dry-run
 ```
 
 Télécharger ces fichiers dans le dossier `gtfs/` :
 
 ```bash
-pixi run python -m urbandata_fr.cli --aom-departement 13 --format GTFS --last --output-dir gtfs
+pixi run urbandata-fr --aom-departement 13 --format GTFS --last --output-dir gtfs
 ```
 
 Principales options :
@@ -55,7 +55,7 @@ Principales options :
 | `--concurrency` | nombre de téléchargements simultanés (par défaut 5) |
 | `--token` | token de l'API, facultatif |
 
-La liste complète s'affiche avec `pixi run python -m urbandata_fr.cli --help`.
+La liste complète s'affiche avec `pixi run urbandata-fr --help`.
 
 ## Utilisation en Python
 
