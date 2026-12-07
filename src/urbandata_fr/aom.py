@@ -7,10 +7,7 @@ from typing import Any
 
 import aiohttp
 
-try:
-    from .utils import API_BASE_URL, AOMS_ENDPOINT, build_authorization_headers
-except ImportError:
-    from utils import API_BASE_URL, AOMS_ENDPOINT, build_authorization_headers
+from .utils import AOMS_ENDPOINT, API_BASE_URL, build_authorization_headers
 
 
 @dataclass(slots=True)

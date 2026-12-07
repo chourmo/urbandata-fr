@@ -1,7 +1,7 @@
 from __future__ import annotations
 
-from src.aom import AomInfo
-from src.pan import PanDatasetCollection
+from urbandata_fr.aom import AomInfo
+from urbandata_fr.pan import PanDatasetCollection
 
 
 def _sample_datasets() -> list[dict]:

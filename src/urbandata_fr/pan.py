@@ -10,26 +10,14 @@ from urllib.parse import unquote, urlparse
 
 import aiohttp
 
-try:
-    from .aom import AomInfo
-    from .utils import (
-        API_BASE_URL,
-        CHUNK_SIZE,
-        DATASETS_ENDPOINT,
-        DEFAULT_CONCURRENCY,
-        LOGGER,
-        build_authorization_headers,
-    )
-except ImportError:
-    from aom import AomInfo
-    from utils import (
-        API_BASE_URL,
-        CHUNK_SIZE,
-        DATASETS_ENDPOINT,
-        DEFAULT_CONCURRENCY,
-        LOGGER,
-        build_authorization_headers,
-    )
+from .aom import AomInfo
+from .utils import (
+    API_BASE_URL,
+    CHUNK_SIZE,
+    DATASETS_ENDPOINT,
+    DEFAULT_CONCURRENCY,
+    build_authorization_headers,
+)
 
 
 @dataclass(slots=True)

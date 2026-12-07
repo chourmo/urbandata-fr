@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from src.aom import AomDatasetCollection, AomInfo
+from urbandata_fr.aom import AomDatasetCollection, AomInfo
 
 
 def test_by_departement_list_returns_unique_aoms(monkeypatch) -> None:
