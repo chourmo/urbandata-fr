@@ -1,12 +1,13 @@
 # urbandata-fr
 
-Outils Python pour lister et télécharger les données ouvertes de [transport.data.gouv.fr](https://transport.data.gouv.fr), le point d'accès national (PAN) aux données de transport.
+Outils Python pour chercher et télécharger les données ouvertes de [transport.data.gouv.fr](https://transport.data.gouv.fr), le point d'accès national (PAN) aux données de transport.
 
 Le paquet permet :
 
-- de charger la liste des jeux de données du PAN et de filtrer leurs ressources par AOM, type de données, format ou titre ;
-- de télécharger les ressources retenues en parallèle ;
-- d'interroger l'API des AOM (autorités organisatrices de la mobilité) par code INSEE, coordonnées ou département.
+- de chercher des ressources par AOM (autorité organisatrice de la mobilité), département, région, type de jeu de données, format ou titre ;
+- de ne garder que la version la plus récente de chaque ressource ;
+- de télécharger les ressources en parallèle, en reprenant là où un téléchargement précédent s'est arrêté ;
+- d'interroger l'API des AOM par code INSEE de commune, par coordonnées ou par département.
 
 ## Installation
 
@@ -22,12 +23,6 @@ pixi install
 
 Les commandes se lancent depuis le dossier du projet.
 
-Lister les AOM, types de données et formats disponibles :
-
-```bash
-pixi run urbandata-fr --list-filters
-```
-
 Voir, sans télécharger, les GTFS les plus récents des AOM des Bouches-du-Rhône :
 
 ```bash
@@ -40,63 +35,66 @@ Télécharger ces fichiers dans le dossier `gtfs/` :
 pixi run urbandata-fr --aom-departement 13 --format GTFS --last --output-dir gtfs
 ```
 
+Les fichiers déjà présents ne sont pas retéléchargés, sauf avec `--overwrite`.
+
 Principales options :
 
 | Option | Rôle |
 |---|---|
-| `--aom` | AOM par SIREN ou par nom (répétable) |
+| `--aom` | AOM par SIREN, code INSEE de sa commune principale ou nom, accents facultatifs (répétable) |
 | `--aom-departement` | AOM d'un département (répétable) |
-| `--data-type` | type de ressource, par exemple `public-transit` (répétable) |
+| `--region` | région, par code INSEE ou par nom, par exemple `Bretagne` |
+| `--type` | type de jeu de données (par défaut `public-transit` ; `all` pour tous) |
 | `--format` | format de fichier, par exemple `GTFS`, `NeTEx`, `GeoJSON` |
-| `--contains` | texte contenu dans le titre du jeu de données |
+| `--resource-type` | type de ressource, par exemple `main` ou `documentation` |
+| `--dataset` | identifiant, slug ou texte du titre du jeu de données |
+| `--title` | texte du titre de la ressource |
 | `--last` | ne garder que la ressource la plus récente par jeu, type et format |
+| `--realtime` | garder les flux temps réel (GTFS-RT, GBFS, SIRI), exclus par défaut |
+| `--unavailable` | garder les ressources signalées comme indisponibles, exclues par défaut |
 | `--dry-run` | afficher les ressources sans les télécharger |
 | `--output-dir` | dossier de destination (par défaut `downloads`) |
-| `--concurrency` | nombre de téléchargements simultanés (par défaut 5) |
-| `--token` | token de l'API, facultatif |
+| `--list-filters`, `--list-aoms`, `--list-types`, `--list-formats` | lister les valeurs possibles des filtres |
 
 La liste complète s'affiche avec `pixi run urbandata-fr --help`.
 
 ## Utilisation en Python
 
-Le paquet s'importe sous le nom `urbandata_fr`.
-
-Sélectionner des ressources :
-
 ```python
-from urbandata_fr import select_resources_sync
+from urbandata_fr import TransportDataGouv
 
-resources = select_resources_sync(
-    aoms="Île-de-France Mobilités",
-    resource_formats=["GTFS"],
-    last_only=True,
-)
-for item in resources:
-    print(item.dataset_title, item.resource_format, item.url)
+api = TransportDataGouv()
+
+# Chercher : un DataFrame, une ligne par ressource
+gtfs = api.search(region="Bretagne", format="GTFS", latest=True)
+
+# Télécharger le résultat d'une recherche, éventuellement filtré
+paths = api.download("data", resources=gtfs)
+
+# Ou chercher et télécharger en une étape
+paths = api.download("data", aom="Île-de-France Mobilités", format="GTFS")
+
+# AOM
+api.aom_of_commune("13055")          # par code INSEE de commune
+api.aom_at(5.37, 43.30)              # par coordonnées (longitude, latitude)
+api.aoms_in_departement(["2A", "2B"])
 ```
 
-Rechercher des AOM :
+`download` fonctionne aussi dans un notebook. Dans du code asynchrone, utiliser `await api.download_async(...)`.
 
-```python
-from urbandata_fr import AomDatasetCollection
-
-client = AomDatasetCollection()
-aom = client.by_insee_sync("13055")
-aoms_13 = client.by_departement_list_sync(["13"])
-```
-
-Les méthodes existent en version asynchrone (`by_insee`, `select_resources`…) et en version synchrone, suffixée par `_sync`, pour les scripts et les notebooks.
+Un téléchargement interrompu ne laisse pas de fichier incomplet : les données sont écrites dans un fichier `.part`, renommé à la fin.
 
 ## Token d'API
 
-Le token est facultatif. Il s'obtient dans l'[espace réutilisateur](https://transport.data.gouv.fr/espace_reutilisateur) de transport.data.gouv.fr et se transmet avec `--token` ou le paramètre `token`.
+Le token est facultatif. Il s'obtient dans l'[espace réutilisateur](https://transport.data.gouv.fr/espace_reutilisateur) de transport.data.gouv.fr et se transmet avec `--token` ou `TransportDataGouv(token=...)`.
 
 ## Développement
 
 ```bash
-pixi run test     # tests
-pixi run lint     # vérification avec ruff
-pixi run format   # formatage avec ruff
+pixi run test                     # tests, sans réseau
+pixi run pytest -m network        # tests qui interrogent les vraies API
+pixi run lint                     # vérification avec ruff
+pixi run format                   # formatage avec ruff
 ```
 
 ## Licence

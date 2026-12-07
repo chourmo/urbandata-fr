@@ -1,9 +1,11 @@
 [project]
-description = "Helper package to download data from french opensource repository"
+description = "Search and download French open data on urban mobility"
 name = "urbandata-fr"
 requires-python = ">=3.10"
-version = "0.1.0"
-dependencies = ["aiohttp>=3.13.5,<4"]
+version = "0.2.0"
+# Keep in sync with [tool.pixi.dependencies] and
+# [tool.pixi.package.run-dependencies].
+dependencies = ["pandas>=2.2"]
 
 [project.scripts]
 urbandata-fr = "urbandata_fr.cli:main"
@@ -22,7 +24,7 @@ preview = ["pixi-build"]
 
 [tool.pixi.package]
 name = "urbandata-fr"
-version = "0.1.0"
+version = "0.2.0"
 
 [tool.pixi.pypi-dependencies]
 urbandata-fr = { path = ".", editable = true }
@@ -33,22 +35,27 @@ backend = { name = "pixi-build-python", version = "0.*" }
 [tool.pixi.package.host-dependencies] 
 hatchling = "==1.26.3"
 
+[tool.pixi.package.run-dependencies]
+pandas = ">=2.2"
+
 [tool.pixi.dependencies]
 pre-commit = ">=4.1.0,<5"
 pre-commit-hooks = ">=5,<6"
 pytest = ">=9.0.3,<10"
 ruff = ">=0.14,<0.15"
-aiohttp = ">=3.13.5,<4"
+pandas = ">=2.2"
 
 [tool.pixi.tasks]
 test = "pytest"
-lint = "ruff check src"
-format = "ruff format src"
+lint = "ruff check src tests"
+format = "ruff format src tests"
 pre-commit-install = "pre-commit install"
 
 [tool.pytest.ini_options]
 pythonpath = ["src"]
 testpaths = ["tests"]
+addopts = "-m 'not network'"
+markers = ["network: calls the real transport.data.gouv.fr and geo.api.gouv.fr APIs"]
 
 [tool.ruff]
 line-length = 100
