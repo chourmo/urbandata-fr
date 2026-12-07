@@ -3,6 +3,7 @@ description = "Helper package to download data from french opensource repository
 name = "urbandata-fr"
 requires-python = ">=3.10"
 version = "0.1.0"
+dependencies = ["aiohttp>=3.13.5,<4"]
 
 [project.scripts]
 urbandata-fr = "urbandata_fr.cli:main"

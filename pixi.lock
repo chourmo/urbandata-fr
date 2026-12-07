@@ -1868,4 +1868,6 @@ packages:
   timestamp: 1764567098655
 - pypi: ./
   name: urbandata-fr
+  requires_dist:
+  - aiohttp>=3.13.5,<4
   requires_python: '>=3.10'
