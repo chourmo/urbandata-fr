@@ -5,7 +5,7 @@ requires-python = ">=3.10"
 version = "0.2.0"
 # Keep in sync with [tool.pixi.dependencies] and
 # [tool.pixi.package.run-dependencies].
-dependencies = ["pandas>=2.2"]
+dependencies = ["pandas>=3.1.2,<4"]
 
 [project.scripts]
 urbandata-fr = "urbandata_fr.cli:main"
@@ -39,11 +39,11 @@ hatchling = "==1.26.3"
 pandas = ">=2.2"
 
 [tool.pixi.dependencies]
-pre-commit = ">=4.1.0,<5"
-pre-commit-hooks = ">=5,<6"
-pytest = ">=9.0.3,<10"
-ruff = ">=0.14,<0.15"
-pandas = ">=2.2"
+pre-commit = ">=4.7.0,<5"
+pre-commit-hooks = ">=6.0.0,<7"
+pytest = ">=9.2.0,<10"
+ruff = ">=0.17.7,<0.18"
+pandas = ">=3.1.2,<4"
 
 [tool.pixi.tasks]
 test = "pytest"
