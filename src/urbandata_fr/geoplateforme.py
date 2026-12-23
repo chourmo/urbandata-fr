@@ -239,9 +239,10 @@ class Geoplateforme(Provider):
 
         Returns
         -------
-        DataFrame with the columns product, resource_id (entry name), title,
-        zone, format, edition (ISO date), updated, url, size (bytes) and
-        checksum ("md5:<hex>").
+        DataFrame
+            One row per file, with the columns product, resource_id (entry
+            name), title, zone, format, edition (ISO date), updated, url, size
+            (bytes) and checksum (``"md5:<hex>"``).
         """
         entries = pd.DataFrame(self._entries(product, zone, format), columns=RESOURCE_COLUMNS[:7])
         if title:

@@ -1,0 +1,55 @@
+API reference
+=============
+
+.. currentmodule:: urbandata_fr
+
+Providers
+---------
+
+Each provider has the same interface: ``search(...)`` returns a DataFrame with
+one row per downloadable file, and ``download(folder, ...)`` downloads the
+rows of a search.
+
+.. autoclass:: DataGouv
+   :members:
+   :inherited-members:
+
+.. autoclass:: Geoplateforme
+   :members:
+   :inherited-members:
+
+.. autoclass:: TransportDataGouv
+   :members:
+   :inherited-members:
+
+.. autoclass:: Provider
+   :members:
+
+Synchronisation with a catalog
+------------------------------
+
+.. autofunction:: sync
+
+.. autofunction:: pending
+
+.. autofunction:: validate_download
+
+.. autofunction:: urbandata_fr.sync.clean
+
+``urbandata_fr.sync.PROVIDERS`` maps the names usable as ``provider`` in a
+download configuration to their class: ``datagouv`` (`DataGouv`) and
+``geoplateforme`` (`Geoplateforme`).
+
+Conversion to Parquet
+---------------------
+
+.. autofunction:: convert
+
+.. autofunction:: infer_types
+
+Command line
+------------
+
+The ``urbandata-fr`` command searches and downloads the resources of
+transport.data.gouv.fr; ``urbandata-fr --help`` lists its options (see the
+home page).

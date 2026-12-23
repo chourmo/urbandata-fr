@@ -380,8 +380,9 @@ class TransportDataGouv(Provider):
 
         Returns
         -------
-        dict with sorted lists: "types" (dataset types), "resource_types"
-        and "formats".
+        dict
+            Sorted lists: ``"types"`` (dataset types), ``"resource_types"``
+            and ``"formats"``.
         """
         types, resource_types, formats = set(), set(), set()
         for ds in self.datasets():
