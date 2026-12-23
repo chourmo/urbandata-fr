@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.6.2 (2026-12-23)
 
 - Documentation site (Sphinx, published on GitHub Pages:
   https://chourmo.github.io/urbandata-fr/) with the API reference and two
