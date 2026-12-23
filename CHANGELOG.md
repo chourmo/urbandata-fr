@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.4.0 (2026-12-23)
 
 - New provider `DataGouv`: resources of www.data.gouv.fr datasets.
   `search_datasets(query, organization)`, `dataset(id_or_slug)` and
