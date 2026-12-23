@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.5.0 (2026-12-23)
+
+- New `sync(dataset, apply=False, since=None)`: downloads the new editions of
+  a cataloghelpers Sources dataset from the `download` key of its
+  `metadata.yaml` (`provider`, `search`, `options`). Dry run by default.
+  Only the editions more recent than the latest one of the dataset are
+  downloaded (the latest published one for an empty dataset), or all the
+  missing ones from `since` on. Each edition is downloaded in a hidden
+  `_<edition>.download` folder, renamed once complete. cataloghelpers is not
+  imported: only `path`, `metadata()` and `editions()` are used.
+- `pending(dataset, since)`, `validate_download(config)` and
+  `sync.clean(dataset)` (removes the folders of interrupted syncs).
+- `download(..., strict=True)` raises `OSError` when a download failed.
+
 ## 0.4.0 (2026-12-23)
 
 - New provider `DataGouv`: resources of www.data.gouv.fr datasets.

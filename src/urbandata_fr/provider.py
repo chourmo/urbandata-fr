@@ -172,12 +172,14 @@ class Provider:
         overwrite: bool = False,
         max_concurrent: int = 5,
         by_edition: bool = False,
+        strict: bool = False,
         **criteria,
     ) -> list[Path]:
         """Download resources concurrently and return the file paths.
 
         A failed download is logged and skipped: the other downloads go on
-        and only the paths of the files present on disk are returned.
+        and only the paths of the files present on disk are returned (or an
+        error is raised at the end, with ``strict``).
 
         Parameters
         ----------
@@ -193,11 +195,13 @@ class Provider:
         by_edition : bool
             Put each file in a subfolder named by its edition, e.g.
             folder/2025/; needs an edition column.
+        strict : bool
+            Raise OSError at the end if a download failed.
         **criteria
             Arguments of `search`.
         """
         return await self._download(
-            folder, resources, overwrite, max_concurrent, criteria, {}, by_edition
+            folder, resources, overwrite, max_concurrent, criteria, {}, by_edition, strict
         )
 
     @staticmethod
@@ -218,6 +222,7 @@ class Provider:
         criteria: dict,
         options: dict,
         by_edition: bool = False,
+        strict: bool = False,
     ) -> list[Path]:
         """download_async, with provider options passed to _done and _finish."""
         if resources is None:
@@ -258,6 +263,8 @@ class Provider:
         failed = sum(r is None for r in results)
         if failed:
             log.warning("%d of %d downloads failed", failed, len(rows))
+            if strict:
+                raise OSError(f"{failed} of {len(rows)} downloads failed")
         return [p for r in results if r is not None for p in r]
 
     def download(self, *args, **kwargs) -> list[Path]:
