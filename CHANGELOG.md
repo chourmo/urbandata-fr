@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.5.1 (2026-12-23)
 
 - `DataGouv.search(exclude_title=...)`: leaves out the resources whose title
   contains a text, e.g. a variant published beside the main monthly file.
