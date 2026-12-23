@@ -273,7 +273,7 @@ environments:
       - conda: https://prefix.dev/conda-forge/noarch/virtualenv-20.29.1-pyhd8ed1ab_0.conda
       - conda: https://prefix.dev/conda-forge/noarch/xyzservices-2026.9.1-pyhd8ed1ab_0.conda
       - conda: https://prefix.dev/conda-forge/noarch/zipp-4.1.2-pyh5ded981_0.conda
-      - conda: https://prefix.dev/urbandev/noarch/provenancehelpers-0.1.0-pyh4616a5c_0.conda
+      - conda: https://prefix.dev/urbandev/noarch/provenancehelpers-0.2.0-pyh4616a5c_0.conda
       - pypi: ./
       osx-64:
       - conda: https://prefix.dev/conda-forge/noarch/_python_abi3_support-1.0-hd8ed1ab_3.conda
@@ -506,7 +506,7 @@ environments:
       - conda: https://prefix.dev/conda-forge/osx-64/zlib-1.3.2-ha1762fc_4.conda
       - conda: https://prefix.dev/conda-forge/osx-64/zlib-ng-2.3.3-h646e873_1.conda
       - conda: https://prefix.dev/conda-forge/osx-64/zstd-1.6.0-h7710f1d_0.conda
-      - conda: https://prefix.dev/urbandev/noarch/provenancehelpers-0.1.0-pyh4616a5c_0.conda
+      - conda: https://prefix.dev/urbandev/noarch/provenancehelpers-0.2.0-pyh4616a5c_0.conda
       - pypi: ./
       osx-arm64:
       - conda: https://prefix.dev/conda-forge/noarch/backports.zstd-1.9.0-py314h723298c_0.conda
@@ -736,7 +736,7 @@ environments:
       - conda: https://prefix.dev/conda-forge/osx-arm64/zlib-1.3.2-hd9a3630_4.conda
       - conda: https://prefix.dev/conda-forge/osx-arm64/zlib-ng-2.3.3-h31dac16_1.conda
       - conda: https://prefix.dev/conda-forge/osx-arm64/zstd-1.6.0-hc9dc16f_0.conda
-      - conda: https://prefix.dev/urbandev/noarch/provenancehelpers-0.1.0-pyh4616a5c_0.conda
+      - conda: https://prefix.dev/urbandev/noarch/provenancehelpers-0.2.0-pyh4616a5c_0.conda
       - pypi: ./
       win-64:
       - conda: https://prefix.dev/conda-forge/noarch/_python_abi3_support-1.0-hd8ed1ab_3.conda
@@ -959,7 +959,7 @@ environments:
       - conda: https://prefix.dev/conda-forge/win-64/zlib-1.3.2-h6590445_4.conda
       - conda: https://prefix.dev/conda-forge/win-64/zlib-ng-2.3.3-h0261ad2_1.conda
       - conda: https://prefix.dev/conda-forge/win-64/zstd-1.6.0-h49982e4_0.conda
-      - conda: https://prefix.dev/urbandev/noarch/provenancehelpers-0.1.0-pyh4616a5c_0.conda
+      - conda: https://prefix.dev/urbandev/noarch/provenancehelpers-0.2.0-pyh4616a5c_0.conda
       - pypi: ./
 packages:
 - conda: https://prefix.dev/conda-forge/linux-64/_libgcc_mutex-0.1-conda_forge.tar.bz2
@@ -3503,8 +3503,7 @@ packages:
   - python_abi 3.14.* *_cp314
   license: Apache-2.0
   license_family: APACHE
-  purls:
-  - pkg:pypi/pyarrow?source=compressed-mapping
+  purls: []
   run_exports: {}
   size: 27150
   timestamp: 1797203122445
@@ -3527,7 +3526,7 @@ packages:
   license: Apache-2.0
   license_family: APACHE
   purls:
-  - pkg:pypi/pyarrow?source=compressed-mapping
+  - pkg:pypi/pyarrow?source=hash-mapping
   run_exports: {}
   size: 5064169
   timestamp: 1797203042467
@@ -3716,8 +3715,7 @@ packages:
   constrains:
   - __glibc >=2.17
   license: MIT
-  purls:
-  - pkg:pypi/ruff?source=compressed-mapping
+  purls: []
   run_exports: {}
   size: 9000181
   timestamp: 1796963124308
@@ -4372,8 +4370,7 @@ packages:
   - importlib-metadata ==10.2.0 pyh5ded981_0
   license: Apache-2.0
   license_family: APACHE
-  purls:
-  - pkg:pypi/importlib-metadata?source=compressed-mapping
+  purls: []
   run_exports: {}
   size: 26380
   timestamp: 1797404922675
@@ -9976,8 +9973,7 @@ packages:
   - python_abi 3.14.* *_cp314
   license: Apache-2.0
   license_family: APACHE
-  purls:
-  - pkg:pypi/pyarrow?source=compressed-mapping
+  purls: []
   run_exports: {}
   size: 26831
   timestamp: 1797202983522
@@ -9999,7 +9995,7 @@ packages:
   license: Apache-2.0
   license_family: APACHE
   purls:
-  - pkg:pypi/pyarrow?source=compressed-mapping
+  - pkg:pypi/pyarrow?source=hash-mapping
   run_exports: {}
   size: 4946295
   timestamp: 1797202972150
@@ -10177,8 +10173,7 @@ packages:
   constrains:
   - __osx >=11.0
   license: MIT
-  purls:
-  - pkg:pypi/ruff?source=compressed-mapping
+  purls: []
   run_exports: {}
   size: 8237261
   timestamp: 1796963132102
@@ -12709,7 +12704,7 @@ packages:
   license: Apache-2.0
   license_family: APACHE
   purls:
-  - pkg:pypi/pyarrow?source=compressed-mapping
+  - pkg:pypi/pyarrow?source=hash-mapping
   run_exports: {}
   size: 3773750
   timestamp: 1797203239138
@@ -13196,16 +13191,16 @@ packages:
     - zstd >=1.6.0,<1.7.0a0
   size: 368181
   timestamp: 1795494307922
-- conda: https://prefix.dev/urbandev/noarch/provenancehelpers-0.1.0-pyh4616a5c_0.conda
-  sha256: 9e8f6674a731b50f2d20090478ba9f6019634402f2b27be7c4e2ddf07864a225
-  md5: 46fa886f66e433d597b75a9647ac282c
+- conda: https://prefix.dev/urbandev/noarch/provenancehelpers-0.2.0-pyh4616a5c_0.conda
+  sha256: e90815a011b078551d92ffcbc23453bb0208f637db68156ea2084d29540c68c3
+  md5: 49234802619400e8145aa9e910c15750
   depends:
   - python >=3.11
   - python *
   license: MIT
   run_exports: {}
-  size: 7668
-  timestamp: 1798017516940
+  size: 9464
+  timestamp: 1798046949475
 - pypi: ./
   name: urbandata-fr
   requires_dist:
