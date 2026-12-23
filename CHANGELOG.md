@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.5.0 (2026-12-23)
 
 - New `sync(dataset, apply=False, since=None)`: downloads the new editions of
   a cataloghelpers Sources dataset from the `download` key of its
