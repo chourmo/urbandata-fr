@@ -141,6 +141,32 @@ Les fichiers prennent le nom de leur titre quand c'est un nom de fichier, sinon 
 - `by_edition=True` range chaque fichier dans un sous-dossier nommé par son édition (`2025`, `2026-11`, `2026-03-15`), comme les éditions d'un catalogue cataloghelpers ; une ressource sans édition est refusée.
 - Deux ressources qui seraient écrites dans le même fichier sont refusées avant tout téléchargement.
 
+## Synchronisation avec un catalogue cataloghelpers
+
+Un jeu Sources d'un catalogue [cataloghelpers](https://github.com/chourmo/cataloghelpers) décrit son téléchargement dans la clé `download` de son `metadata.yaml` :
+
+```yaml
+download:
+  provider: geoplateforme      # geoplateforme ou datagouv
+  search: {product: BDTOPO, zone: R93, format: GPKG, title: TOUSTHEMES}
+  options: {extract: true}     # facultatif : arguments de download
+```
+
+`search` reçoit les arguments de la méthode `search` du fournisseur, `options` ceux de son `download` (sauf `by_edition` et `strict`, fixés par `sync`). `validate_download(config)` liste les problèmes d'une configuration.
+
+```python
+from urbandata_fr import sync
+
+dataset = catalog.dataset("BDTOPO", "Sources", "bdtopo_r93")
+sync(dataset)                   # à blanc : fichiers des éditions à télécharger, avec leur taille
+sync(dataset, apply=True)       # télécharge
+sync(dataset, since="2024")     # complète aussi l'historique depuis 2024
+```
+
+`sync` ne télécharge que les éditions publiées plus récentes que la dernière édition du jeu (la dernière publiée si le jeu est vide) : une édition supprimée par la purge de cataloghelpers n'est pas retéléchargée. Chaque édition est téléchargée dans un dossier caché `_<édition>.download` du jeu, renommé `<édition>` une fois tous ses fichiers présents et vérifiés ; un téléchargement interrompu reprend au prochain appel, et `urbandata_fr.sync.clean(dataset)` supprime ces dossiers.
+
+urbandata-fr n'importe pas cataloghelpers : `sync` n'utilise que `path`, `metadata()` et `editions()` du jeu. Les fichiers sans édition (par exemple les données agrégées « de 2005 à 2010 » des BAAC) sont laissés de côté, et transport.data.gouv.fr n'est pas encore pris en charge (les GTFS sont rangés par semaine).
+
 ## Token d'API
 
 Pour transport.data.gouv.fr, le token est facultatif. Il s'obtient dans l'[espace réutilisateur](https://transport.data.gouv.fr/espace_reutilisateur) de transport.data.gouv.fr et se transmet avec `--token` ou `TransportDataGouv(token=...)`.

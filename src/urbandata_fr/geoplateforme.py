@@ -360,6 +360,7 @@ class Geoplateforme(Provider):
         data=DATA_PATTERNS,
         docs=DOC_PATTERNS,
         by_edition: bool = False,
+        strict: bool = False,
         **criteria,
     ) -> list[Path]:
         """Download files of `search` and return the paths of the files kept.
@@ -383,10 +384,12 @@ class Geoplateforme(Provider):
         by_edition : bool
             Put the files of each entry in a subfolder named by its edition,
             e.g. folder/2026-09-15/.
+        strict : bool
+            Raise OSError at the end if a download failed.
         **criteria
             Arguments of `search` (product, zone, format, title, edition, latest).
         """
         options = {"extract": extract, "data": tuple(data), "docs": tuple(docs)}
         return await self._download(
-            folder, resources, overwrite, max_concurrent, criteria, options, by_edition
+            folder, resources, overwrite, max_concurrent, criteria, options, by_edition, strict
         )
