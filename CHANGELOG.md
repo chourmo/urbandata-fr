@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Accepts provenancehelpers 0.2 (`>=0.1.0,<0.3`), so that urbandata-fr can be
+  installed with cataloghelpers 0.9 and urbanstreets 0.5; the development
+  environment tests with 0.2.
+
 ## 0.6.0 (2026-12-23)
 
 - New `convert(source, dest)`: writes a CSV, Shapefile or GeoJSON file (or
