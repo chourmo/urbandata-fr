@@ -143,6 +143,7 @@ class DataGouv(Provider):
         title: str | None = None,
         format: str | None = None,
         type: str | None = "main",
+        exclude_title: str | None = None,
         edition: str | None = None,
         latest: bool = False,
     ) -> pd.DataFrame:
@@ -154,6 +155,9 @@ class DataGouv(Provider):
             Dataset id or slug.
         title : str, optional
             Text contained in the resource title, case insensitive.
+        exclude_title : str, optional
+            Leave out the resources whose title contains this text, case
+            insensitive, e.g. a variant published beside the main file.
         format : str, optional
             Resource format, e.g. "csv", "zip" (case insensitive).
         type : str, optional
@@ -175,6 +179,8 @@ class DataGouv(Provider):
         rows = []
         for r in ds.get("resources") or []:
             if title and title.lower() not in (r.get("title") or "").lower():
+                continue
+            if exclude_title and exclude_title.lower() in (r.get("title") or "").lower():
                 continue
             if format and (r.get("format") or "").lower() != format.lower():
                 continue

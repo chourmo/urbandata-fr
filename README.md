@@ -132,7 +132,7 @@ baac = dg.search("53698f4ca3a729239d2036df", latest=True)
 paths = dg.download("baac", resources=baac, by_edition=True)
 ```
 
-`search` renvoie une ligne par fichier (ressource) du jeu, avec sa taille et son empreinte (SHA-1 le plus souvent), vérifiées après le téléchargement. L'édition de chaque fichier est la date ISO écrite dans son titre ou son nom de fichier : `2025` pour `Usagers_2025.csv`, `2026-11` pour `2026-11.csv` ; la date la plus précise l'emporte, et un titre avec deux dates différentes (« de 2005 à 2010 ») n'a pas d'édition. Critères : `title`, `format`, `type` (`main` par défaut, `None` pour tous), `edition` et `latest` (fichiers de l'édition la plus récente).
+`search` renvoie une ligne par fichier (ressource) du jeu, avec sa taille et son empreinte (SHA-1 le plus souvent), vérifiées après le téléchargement. L'édition de chaque fichier est la date ISO écrite dans son titre ou son nom de fichier : `2025` pour `Usagers_2025.csv`, `2026-11` pour `2026-11.csv` ; la date la plus précise l'emporte, et un titre avec deux dates différentes (« de 2005 à 2010 ») n'a pas d'édition. Critères : `title`, `exclude_title` (fichiers dont le titre contient ce texte écartés), `format`, `type` (`main` par défaut, `None` pour tous), `edition` et `latest` (fichiers de l'édition la plus récente).
 
 Les fichiers prennent le nom de leur titre quand c'est un nom de fichier, sinon celui de leur URL.
 

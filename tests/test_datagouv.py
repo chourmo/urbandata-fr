@@ -114,6 +114,8 @@ def test_search_criteria(dg):
     assert dg.search("baac", edition="2024")["resource_id"].tolist() == ["r3", "r4"]
     assert dg.search("baac", type=None, format="PDF")["resource_id"].tolist() == ["r6"]
     assert dg.search("baac", format="zip").empty
+    assert dg.search("baac", exclude_title="USAGERS")["resource_id"].tolist() == ["r2", "r4", "r5"]
+    assert dg.search("baac", title="2025", exclude_title="caract")["resource_id"].tolist() == ["r1"]
 
 
 def test_search_latest(dg):
