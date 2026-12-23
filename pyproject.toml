@@ -2,7 +2,7 @@
 description = "Search and download French open data on urban mobility"
 name = "urbandata-fr"
 requires-python = ">=3.10"
-version = "0.2.0"
+version = "0.3.0"
 # Keep in sync with [tool.pixi.dependencies] and
 # [tool.pixi.package.run-dependencies].
 dependencies = ["pandas>=3.1.2,<4", "py7zr>=1.1.4,<2"]
@@ -24,7 +24,7 @@ preview = ["pixi-build"]
 
 [tool.pixi.package]
 name = "urbandata-fr"
-version = "0.2.0"
+version = "0.3.0"
 
 [tool.pixi.pypi-dependencies]
 urbandata-fr = { path = ".", editable = true }

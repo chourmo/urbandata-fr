@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.3.0 (2026-12-23)
 
 - New provider `Geoplateforme`: IGN products (BD TOPO, ADMIN EXPRESS...) from
   the Atom feeds of the download service of the Géoplateforme
