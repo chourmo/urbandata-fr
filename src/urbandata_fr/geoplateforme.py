@@ -359,6 +359,7 @@ class Geoplateforme(Provider):
         extract: bool = True,
         data=DATA_PATTERNS,
         docs=DOC_PATTERNS,
+        by_edition: bool = False,
         **criteria,
     ) -> list[Path]:
         """Download files of `search` and return the paths of the files kept.
@@ -379,8 +380,13 @@ class Geoplateforme(Provider):
             size given by the archive header is not downloaded again.
         data, docs : patterns
             File name patterns of the data and documentation files to extract.
+        by_edition : bool
+            Put the files of each entry in a subfolder named by its edition,
+            e.g. folder/2026-09-15/.
         **criteria
             Arguments of `search` (product, zone, format, title, edition, latest).
         """
         options = {"extract": extract, "data": tuple(data), "docs": tuple(docs)}
-        return await self._download(folder, resources, overwrite, max_concurrent, criteria, options)
+        return await self._download(
+            folder, resources, overwrite, max_concurrent, criteria, options, by_edition
+        )

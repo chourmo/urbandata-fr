@@ -3,7 +3,8 @@
 Outils Python pour chercher et télécharger des données ouvertes françaises utiles à l'analyse urbaine :
 
 - [transport.data.gouv.fr](https://transport.data.gouv.fr), le point d'accès national (PAN) aux données de transport (classe `TransportDataGouv`, et la ligne de commande) ;
-- le [service de téléchargement de la Géoplateforme](https://data.geopf.fr/telechargement/capabilities) de l'IGN : BD TOPO, ADMIN EXPRESS et les autres produits téléchargeables (classe `Geoplateforme`).
+- le [service de téléchargement de la Géoplateforme](https://data.geopf.fr/telechargement/capabilities) de l'IGN : BD TOPO, ADMIN EXPRESS et les autres produits téléchargeables (classe `Geoplateforme`) ;
+- les jeux de données de [data.gouv.fr](https://www.data.gouv.fr) : BAAC, registre de preuve de covoiturage… (classe `DataGouv`).
 
 Chaque fournisseur a la même interface : `search(...)` renvoie un DataFrame, une ligne par fichier téléchargeable, et `download(dossier, ...)` télécharge les lignes d'une recherche.
 
@@ -115,6 +116,30 @@ paths = ign.download(f"bdtopo_r93/{edition}", resources=bdtopo)
 - ne retélécharge pas une archive dont les fichiers sont déjà extraits avec la bonne taille : il ne lit que l'en-tête de l'archive distante (quelques dizaines de Ko).
 
 La structure des archives dépend de la zone : la BD TOPO d'une région contient un seul GeoPackage, celle d'un territoire comme Saint-Pierre-et-Miquelon un GeoPackage par couche.
+
+## Jeux de données de data.gouv.fr
+
+```python
+from urbandata_fr import DataGouv
+
+dg = DataGouv()
+dg.search_datasets("accidents corporels", organization="Ministère de l'intérieur")
+
+# Fichiers de la dernière édition des BAAC (identifiant ou slug du jeu)
+baac = dg.search("53698f4ca3a729239d2036df", latest=True)
+
+# Un sous-dossier par édition : baac/2025/...
+paths = dg.download("baac", resources=baac, by_edition=True)
+```
+
+`search` renvoie une ligne par fichier (ressource) du jeu, avec sa taille et son empreinte (SHA-1 le plus souvent), vérifiées après le téléchargement. L'édition de chaque fichier est la date ISO écrite dans son titre ou son nom de fichier : `2025` pour `Usagers_2025.csv`, `2026-11` pour `2026-11.csv` ; la date la plus précise l'emporte, et un titre avec deux dates différentes (« de 2005 à 2010 ») n'a pas d'édition. Critères : `title`, `format`, `type` (`main` par défaut, `None` pour tous), `edition` et `latest` (fichiers de l'édition la plus récente).
+
+Les fichiers prennent le nom de leur titre quand c'est un nom de fichier, sinon celui de leur URL.
+
+## Options communes de téléchargement
+
+- `by_edition=True` range chaque fichier dans un sous-dossier nommé par son édition (`2025`, `2026-11`, `2026-03-15`), comme les éditions d'un catalogue cataloghelpers ; une ressource sans édition est refusée.
+- Deux ressources qui seraient écrites dans le même fichier sont refusées avant tout téléchargement.
 
 ## Token d'API
 

@@ -26,6 +26,9 @@ COMMON_COLUMNS = ["resource_id", "title", "format", "url"]
 
 CHUNK = 1 << 20
 
+# Editions usable as folder names: 2026, 2026-11, 2026-03-15
+EDITION = re.compile(r"\d{4}(-\d{2}(-\d{2})?)?")
+
 
 def _value(x):
     """x, or None if it is missing (None, NaN or empty string)."""
@@ -168,6 +171,7 @@ class Provider:
         resources: pd.DataFrame | None = None,
         overwrite: bool = False,
         max_concurrent: int = 5,
+        by_edition: bool = False,
         **criteria,
     ) -> list[Path]:
         """Download resources concurrently and return the file paths.
@@ -186,10 +190,24 @@ class Provider:
             Re-download files that already exist.
         max_concurrent : int
             Maximum number of simultaneous downloads.
+        by_edition : bool
+            Put each file in a subfolder named by its edition, e.g.
+            folder/2025/; needs an edition column.
         **criteria
             Arguments of `search`.
         """
-        return await self._download(folder, resources, overwrite, max_concurrent, criteria, {})
+        return await self._download(
+            folder, resources, overwrite, max_concurrent, criteria, {}, by_edition
+        )
+
+    @staticmethod
+    def _edition_folder(row, folder: Path) -> Path:
+        edition = _value(row.get("edition"))
+        if edition is None:
+            raise ValueError(f"Resource {row['resource_id']} has no edition")
+        if not EDITION.fullmatch(str(edition)):
+            raise ValueError(f"Edition {edition!r} is not an ISO date (2026, 2026-11...)")
+        return folder / str(edition)
 
     async def _download(
         self,
@@ -199,6 +217,7 @@ class Provider:
         max_concurrent: int,
         criteria: dict,
         options: dict,
+        by_edition: bool = False,
     ) -> list[Path]:
         """download_async, with provider options passed to _done and _finish."""
         if resources is None:
@@ -212,10 +231,17 @@ class Provider:
             return []
 
         folder = Path(folder)
-        folder.mkdir(parents=True, exist_ok=True)
+        rows = [row for _, row in resources.iterrows()]
+        folders = [self._edition_folder(r, folder) if by_edition else folder for r in rows]
+        paths = [f / self._filename(r) for f, r in zip(folders, rows, strict=True)]
+        twice = sorted({str(p) for p in paths if paths.count(p) > 1})
+        if twice:
+            raise ValueError(f"Several resources would be written to {', '.join(twice)}")
+        for f in set(folders):
+            f.mkdir(parents=True, exist_ok=True)
         sem = asyncio.Semaphore(max(1, max_concurrent))
 
-        async def fetch(row) -> list[Path] | None:
+        async def fetch(row, folder: Path) -> list[Path] | None:
             async with sem:
                 try:
                     return await asyncio.to_thread(self._get_one, row, folder, overwrite, options)
@@ -228,8 +254,7 @@ class Provider:
                     )
                     return None
 
-        rows = [row for _, row in resources.iterrows()]
-        results = await asyncio.gather(*(fetch(r) for r in rows))
+        results = await asyncio.gather(*(fetch(r, f) for r, f in zip(rows, folders, strict=True)))
         failed = sum(r is None for r in results)
         if failed:
             log.warning("%d of %d downloads failed", failed, len(rows))

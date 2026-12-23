@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.4.0 (2026-12-23)
+
+- New provider `DataGouv`: resources of www.data.gouv.fr datasets.
+  `search_datasets(query, organization)`, `dataset(id_or_slug)` and
+  `search(dataset, title, format, type, edition, latest)`, one row per
+  resource with its edition (the ISO date written in its title or file name,
+  e.g. 2025 or 2026-11), size and checksum (mostly SHA-1), checked after
+  download. Files are named by their title when it is a file name.
+- `download(..., by_edition=True)` (all providers) puts each file in a
+  subfolder named by its edition, as the editions of a cataloghelpers
+  dataset.
+- `download` refuses, before downloading, several resources that would be
+  written to the same file.
+
 ## 0.3.0 (2026-12-23)
 
 - New provider `Geoplateforme`: IGN products (BD TOPO, ADMIN EXPRESS...) from
