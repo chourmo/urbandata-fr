@@ -2,10 +2,16 @@
 description = "Search and download French open data on urban mobility"
 name = "urbandata-fr"
 requires-python = ">=3.10"
-version = "0.5.1"
+version = "0.6.0"
 # Keep in sync with [tool.pixi.dependencies] and
 # [tool.pixi.package.run-dependencies].
-dependencies = ["pandas>=3.1.2,<4", "py7zr>=1.1.4,<2"]
+dependencies = [
+    "pandas>=3.1.2,<4",
+    "py7zr>=1.1.4,<2",
+    "pyarrow>=24.0.0,<27",
+    "geopandas>=1.0,<2",
+    "pyogrio>=0.10,<0.14",
+]
 
 [project.scripts]
 urbandata-fr = "urbandata_fr.cli:main"
@@ -24,7 +30,7 @@ preview = ["pixi-build"]
 
 [tool.pixi.package]
 name = "urbandata-fr"
-version = "0.5.1"
+version = "0.6.0"
 
 [tool.pixi.pypi-dependencies]
 urbandata-fr = { path = ".", editable = true }
@@ -38,6 +44,10 @@ hatchling = "==1.26.3"
 [tool.pixi.package.run-dependencies]
 pandas = ">=2.2"
 py7zr = ">=1.1.4,<2"
+pyarrow = ">=24.0.0,<27"
+geopandas = ">=1.0,<2"
+pyogrio = ">=0.10,<0.14"
+provenancehelpers = ">=0.1.0,<0.2"
 
 [tool.pixi.dependencies]
 pre-commit = ">=4.7.0,<5"
@@ -46,6 +56,10 @@ pytest = ">=9.2.0,<10"
 ruff = ">=0.17.7,<0.18"
 pandas = ">=3.1.2,<4"
 py7zr = ">=1.1.4,<2"
+pyarrow = ">=26.0.1,<27"
+geopandas = ">=1.2.1,<2"
+pyogrio = ">=0.13.0,<0.14"
+provenancehelpers = ">=0.1.0,<0.2"
 
 [tool.pixi.tasks]
 test = "pytest"
