@@ -2,23 +2,19 @@
 
 from __future__ import annotations
 
-import asyncio
-import http.client
 import json
-import logging
 import re
-import shutil
 import unicodedata
 import urllib.error
 import urllib.parse
-import urllib.request
 from collections.abc import Iterable
-from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import pandas as pd
 
-log = logging.getLogger("urbandata_fr")
+from .provider import Provider, _value, log
+
+__all__ = ["TransportDataGouv", "log"]
 
 API_URL = "https://transport.data.gouv.fr/api"
 GEO_API_URL = "https://geo.api.gouv.fr"
@@ -50,13 +46,6 @@ def _norm(text: str) -> str:
     return "".join(c for c in text if not unicodedata.combining(c)).lower().strip()
 
 
-def _value(x):
-    """x, or None if it is missing (None, NaN or empty string)."""
-    if x is None or (isinstance(x, float) and pd.isna(x)) or x == "":
-        return None
-    return x
-
-
 def _as_list(x: str | Iterable[str] | None) -> list[str]:
     """A single string or an iterable of strings as a list."""
     if x is None:
@@ -71,7 +60,7 @@ def _departement(insee: str) -> str:
     return insee[:3] if insee.startswith("97") else insee[:2]
 
 
-class TransportDataGouv:
+class TransportDataGouv(Provider):
     """Search and download resources from https://transport.data.gouv.fr.
 
     Uses the public API (https://transport.data.gouv.fr/swaggerui) to list
@@ -98,23 +87,18 @@ class TransportDataGouv:
     """
 
     def __init__(self, timeout: float = 60, token: str | None = None):
-        self.timeout = timeout
+        super().__init__(timeout)
         self.token = token
         self._datasets: list[dict] | None = None
         self._aoms: list[dict] | None = None
         self._geo: dict[str, dict] | None = None
 
     # ------------------------------------------------------------------ API
-    def _open(self, url: str):
-        headers = {"User-Agent": "urbandata-fr"}
+    def _headers(self) -> dict[str, str]:
+        headers = super()._headers()
         if self.token:
             headers["Authorization"] = self.token
-        req = urllib.request.Request(url, headers=headers)
-        return urllib.request.urlopen(req, timeout=self.timeout)
-
-    def _get(self, url: str) -> bytes:
-        with self._open(url) as resp:
-            return resp.read()
+        return headers
 
     def _get_json(self, path: str, base: str = API_URL, **params):
         url = f"{base}/{path.lstrip('/')}"
@@ -426,94 +410,3 @@ class TransportDataGouv:
         name = _value(row["dataset_slug"]) or _value(row["dataset_id"]) or "dataset"
         slug = re.sub(r"[^\w-]+", "_", str(name))
         return f"{slug}_{row['resource_id']}{suffix}"
-
-    def _fetch_to(self, url: str, path: Path) -> None:
-        """Stream url to path through a temporary .part file."""
-        tmp = path.with_name(path.name + ".part")
-        try:
-            with self._open(url) as resp, open(tmp, "wb") as f:
-                shutil.copyfileobj(resp, f)
-            tmp.replace(path)
-        except BaseException:
-            tmp.unlink(missing_ok=True)
-            raise
-
-    async def download_async(
-        self,
-        folder,
-        resources: pd.DataFrame | None = None,
-        overwrite: bool = False,
-        max_concurrent: int = 5,
-        **criteria,
-    ) -> list[Path]:
-        """Download resources concurrently and return the file paths.
-
-        A failed download is logged and skipped: the other downloads go on
-        and only the paths of the files present on disk are returned.
-
-        Parameters
-        ----------
-        folder : Path or string
-            Destination folder for downloaded files, created if needed.
-        resources : DataFrame, optional
-            Result of `search` (possibly further filtered). If None, `search`
-            is called with `criteria`.
-        overwrite : bool
-            Re-download files that already exist.
-        max_concurrent : int
-            Maximum number of simultaneous downloads.
-        **criteria
-            Arguments of `search` (aom, region, type, format, title, ...).
-        """
-        if resources is None:
-            resources = await asyncio.to_thread(self.search, **criteria)
-        elif criteria:
-            raise ValueError("Pass either resources or search criteria, not both")
-
-        resources = resources.drop_duplicates("resource_id")
-        if resources.empty:
-            log.warning("No resource to download")
-            return []
-
-        folder = Path(folder)
-        folder.mkdir(parents=True, exist_ok=True)
-        sem = asyncio.Semaphore(max(1, max_concurrent))
-
-        async def fetch(row) -> Path | None:
-            path = folder / self._filename(row)
-            if path.exists() and not overwrite:
-                log.info("Skipping existing %s", path.name)
-                return path
-            async with sem:
-                log.info("Downloading %s", row["url"])
-                try:
-                    await asyncio.to_thread(self._fetch_to, row["url"], path)
-                except (OSError, http.client.HTTPException, ValueError) as e:
-                    log.error(
-                        "Failed to download resource %s (%s): %s",
-                        row["resource_id"],
-                        row["url"],
-                        e,
-                    )
-                    return None
-            return path
-
-        rows = [row for _, row in resources.iterrows()]
-        results = await asyncio.gather(*(fetch(r) for r in rows))
-        paths = [p for p in results if p is not None]
-        if len(paths) < len(rows):
-            log.warning("%d of %d downloads failed", len(rows) - len(paths), len(rows))
-        return paths
-
-    def download(self, *args, **kwargs) -> list[Path]:
-        """Blocking wrapper around `download_async` (same arguments).
-
-        Safe to call from a running event loop (e.g. Jupyter); in async code
-        prefer awaiting `download_async`.
-        """
-        try:
-            asyncio.get_running_loop()
-        except RuntimeError:
-            return asyncio.run(self.download_async(*args, **kwargs))
-        with ThreadPoolExecutor(1) as pool:
-            return pool.submit(asyncio.run, self.download_async(*args, **kwargs)).result()
