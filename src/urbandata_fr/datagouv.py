@@ -170,10 +170,11 @@ class DataGouv(Provider):
 
         Returns
         -------
-        DataFrame with the columns dataset_id, dataset_slug, resource_id,
-        title, format, type, edition (ISO date from the title or file name,
-        None if there is none), updated, url, size (bytes) and checksum
-        ("sha1:<hex>"...).
+        DataFrame
+            One row per file, with the columns dataset_id, dataset_slug,
+            resource_id, title, format, type, edition (ISO date from the title
+            or file name, None if there is none), updated, url, size (bytes)
+            and checksum (``"sha1:<hex>"``...).
         """
         ds = self.dataset(dataset)
         rows = []

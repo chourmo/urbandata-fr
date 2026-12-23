@@ -1,23 +1,35 @@
 # urbandata-fr
 
-Outils Python pour chercher et télécharger des données ouvertes françaises utiles à l'analyse urbaine :
+Python tools to search and download French open data useful for urban
+analysis, and to convert it to Parquet:
 
-- [transport.data.gouv.fr](https://transport.data.gouv.fr), le point d'accès national (PAN) aux données de transport (classe `TransportDataGouv`, et la ligne de commande) ;
-- le [service de téléchargement de la Géoplateforme](https://data.geopf.fr/telechargement/capabilities) de l'IGN : BD TOPO, ADMIN EXPRESS et les autres produits téléchargeables (classe `Geoplateforme`) ;
-- les jeux de données de [data.gouv.fr](https://www.data.gouv.fr) : BAAC, registre de preuve de covoiturage… (classe `DataGouv`).
+- [transport.data.gouv.fr](https://transport.data.gouv.fr), the national access
+  point to transport data (class `TransportDataGouv`, and the command line);
+- the [download service of the Géoplateforme](https://data.geopf.fr/telechargement/capabilities)
+  of the IGN: BD TOPO, ADMIN EXPRESS and the other downloadable products
+  (class `Geoplateforme`);
+- the datasets of [data.gouv.fr](https://www.data.gouv.fr): BAAC (road
+  accidents), carpooling proof register… (class `DataGouv`).
 
-Chaque fournisseur a la même interface : `search(...)` renvoie un DataFrame, une ligne par fichier téléchargeable, et `download(dossier, ...)` télécharge les lignes d'une recherche.
+Each provider has the same interface: `search(...)` returns a DataFrame, one
+row per downloadable file, and `download(folder, ...)` downloads the rows of a
+search.
 
-Pour transport.data.gouv.fr, le paquet permet :
+Documentation: <https://chourmo.github.io/urbandata-fr/>, with tutorials
+(downloading from data.gouv.fr, keeping a catalog up to date) and the API
+reference.
 
-- de chercher des ressources par AOM (autorité organisatrice de la mobilité), département, région, type de jeu de données, format ou titre ;
-- de ne garder que la version la plus récente de chaque ressource ;
-- de télécharger les ressources en parallèle, en reprenant là où un téléchargement précédent s'est arrêté ;
-- d'interroger l'API des AOM par code INSEE de commune, par coordonnées ou par département.
+For transport.data.gouv.fr, the package can:
+
+- search resources by AOM (autorité organisatrice de la mobilité, the local
+  transport authority), departement, region, dataset type, format or title;
+- keep only the most recent version of each resource;
+- download resources in parallel, resuming where a previous download stopped;
+- query the AOM API by commune INSEE code, by coordinates or by departement.
 
 ## Installation
 
-Le projet utilise [pixi](https://pixi.sh) :
+The project uses [pixi](https://pixi.sh):
 
 ```bash
 git clone https://github.com/chourmo/urbandata-fr
@@ -25,99 +37,119 @@ cd urbandata-fr
 pixi install
 ```
 
-## Utilisation en ligne de commande
+## Command line
 
-Les commandes se lancent depuis le dossier du projet.
+The commands are run from the project folder.
 
-Voir, sans télécharger, les GTFS les plus récents des AOM des Bouches-du-Rhône :
+List, without downloading, the most recent GTFS of the AOMs of the
+Bouches-du-Rhône:
 
 ```bash
 pixi run urbandata-fr --aom-departement 13 --format GTFS --last --dry-run
 ```
 
-Télécharger ces fichiers dans le dossier `gtfs/` :
+Download these files into the `gtfs/` folder:
 
 ```bash
 pixi run urbandata-fr --aom-departement 13 --format GTFS --last --output-dir gtfs
 ```
 
-Les fichiers déjà présents ne sont pas retéléchargés, sauf avec `--overwrite`.
+Files already there are not downloaded again, unless `--overwrite` is given.
 
-Principales options :
+Main options:
 
-| Option | Rôle |
+| Option | Use |
 |---|---|
-| `--aom` | AOM par SIREN, code INSEE de sa commune principale ou nom, accents facultatifs (répétable) |
-| `--aom-departement` | AOM d'un département (répétable) |
-| `--region` | région, par code INSEE ou par nom, par exemple `Bretagne` |
-| `--type` | type de jeu de données (par défaut `public-transit` ; `all` pour tous) |
-| `--format` | format de fichier, par exemple `GTFS`, `NeTEx`, `GeoJSON` |
-| `--resource-type` | type de ressource, par exemple `main` ou `documentation` |
-| `--dataset` | identifiant, slug ou texte du titre du jeu de données |
-| `--title` | texte du titre de la ressource |
-| `--last` | ne garder que la ressource la plus récente par jeu, type et format |
-| `--realtime` | garder les flux temps réel (GTFS-RT, GBFS, SIRI), exclus par défaut |
-| `--unavailable` | garder les ressources signalées comme indisponibles, exclues par défaut |
-| `--dry-run` | afficher les ressources sans les télécharger |
-| `--output-dir` | dossier de destination (par défaut `downloads`) |
-| `--list-filters`, `--list-aoms`, `--list-types`, `--list-formats` | lister les valeurs possibles des filtres |
+| `--aom` | AOM by SIREN, INSEE code of its main commune or name, accents optional (repeatable) |
+| `--aom-departement` | AOMs of a departement (repeatable) |
+| `--region` | region, by INSEE code or by name, e.g. `Bretagne` |
+| `--type` | dataset type (`public-transit` by default; `all` for all) |
+| `--format` | file format, e.g. `GTFS`, `NeTEx`, `GeoJSON` |
+| `--resource-type` | resource type, e.g. `main` or `documentation` |
+| `--dataset` | id, slug or text of the title of the dataset |
+| `--title` | text of the title of the resource |
+| `--last` | keep only the most recent resource of each dataset, type and format |
+| `--realtime` | keep real-time feeds (GTFS-RT, GBFS, SIRI), left out by default |
+| `--unavailable` | keep resources flagged as unavailable, left out by default |
+| `--dry-run` | list the resources without downloading them |
+| `--output-dir` | destination folder (`downloads` by default) |
+| `--list-filters`, `--list-aoms`, `--list-types`, `--list-formats` | list the possible values of the filters |
 
-La liste complète s'affiche avec `pixi run urbandata-fr --help`.
+The full list is shown by `pixi run urbandata-fr --help`.
 
-## Utilisation en Python
+## transport.data.gouv.fr in Python
 
 ```python
 from urbandata_fr import TransportDataGouv
 
 api = TransportDataGouv()
 
-# Chercher : un DataFrame, une ligne par ressource
+# Search: a DataFrame, one row per resource
 gtfs = api.search(region="Bretagne", format="GTFS", latest=True)
 
-# Télécharger le résultat d'une recherche, éventuellement filtré
+# Download the result of a search, possibly filtered further
 paths = api.download("data", resources=gtfs)
 
-# Ou chercher et télécharger en une étape
+# Or search and download in one step
 paths = api.download("data", aom="Île-de-France Mobilités", format="GTFS")
 
-# AOM
-api.aom_of_commune("13055")          # par code INSEE de commune
-api.aom_at(5.37, 43.30)              # par coordonnées (longitude, latitude)
+# AOMs
+api.aom_of_commune("13055")          # by commune INSEE code
+api.aom_at(5.37, 43.30)              # by coordinates (longitude, latitude)
 api.aoms_in_departement(["2A", "2B"])
 ```
 
-`download` fonctionne aussi dans un notebook. Dans du code asynchrone, utiliser `await api.download_async(...)`.
+`download` works in a notebook too. In asynchronous code, use
+`await api.download_async(...)`.
 
-Un téléchargement interrompu ne laisse pas de fichier incomplet : les données sont écrites dans un fichier `.part`, renommé à la fin.
+An interrupted download leaves no incomplete file: the data is written to a
+`.part` file, renamed at the end.
 
-## Produits de l'IGN (Géoplateforme)
+The token of the API is optional. It is obtained in the
+[reuser space](https://transport.data.gouv.fr/espace_reutilisateur) of
+transport.data.gouv.fr and given with `--token` or `TransportDataGouv(token=...)`.
+
+## IGN products (Géoplateforme)
 
 ```python
 from urbandata_fr import Geoplateforme
 
 ign = Geoplateforme()
-ign.products()          # produits téléchargeables : BDTOPO, ADMIN-EXPRESS-COG...
-ign.zones("BDTOPO")     # zones d'un produit : D013, R93, FXX...
+ign.products()          # downloadable products: BDTOPO, ADMIN-EXPRESS-COG...
+ign.zones("BDTOPO")     # zones of a product: D013, R93, FXX...
 
-# Dernière édition de la BD TOPO de la région 93, tous thèmes, en GeoPackage
+# Latest edition of the BD TOPO of region 93, all themes, as GeoPackage
 bdtopo = ign.search("BDTOPO", zone="R93", format="GPKG", title="TOUSTHEMES", latest=True)
 
-# Téléchargement et extraction dans un dossier par édition
-edition = bdtopo["edition"].iloc[0]          # par exemple "2026-09-15"
+# Download and extraction into a folder per edition
+edition = bdtopo["edition"].iloc[0]          # e.g. "2026-09-15"
 paths = ign.download(f"bdtopo_r93/{edition}", resources=bdtopo)
 ```
 
-`search` renvoie une ligne par fichier, avec l'édition (date ISO), la taille et l'empreinte MD5 publiées par l'IGN. Critères : `zone`, `format`, `title` (texte contenu dans le nom de l'entrée, par exemple `TOUSTHEMES` ou `TRANSPORT` pour la BD TOPO), `edition` (date ou début de date, par exemple `"2026"`) et `latest` (dernière édition de chaque zone, format et série ; une série est le nom de l'entrée sans numéro de version ni date).
+`search` returns one row per file, with the edition (ISO date), the size and
+the MD5 checksum published by the IGN. Criteria: `zone`, `format`, `title`
+(text contained in the name of the entry, e.g. `TOUSTHEMES` or `TRANSPORT` for
+the BD TOPO), `edition` (a date or its beginning, e.g. `"2026"`) and `latest`
+(latest edition of each zone, format and series; a series is the name of the
+entry without its version number or date).
 
-`download` :
+`download`:
 
-- vérifie la taille et l'empreinte de chaque archive ; un téléchargement interrompu reprend là où il s'est arrêté au prochain appel (fichier `.part` gardé) ;
-- extrait les archives 7z : les GeoPackage côte à côte dans le dossier, la documentation (`*.pdf`, `*.xml`, `*.html`) dans son sous-dossier `_docs`, puis supprime l'archive ; motifs modifiables avec `data` et `docs`, extraction désactivée avec `extract=False` ;
-- ne retélécharge pas une archive dont les fichiers sont déjà extraits avec la bonne taille : il ne lit que l'en-tête de l'archive distante (quelques dizaines de Ko).
+- checks the size and checksum of each archive; an interrupted download resumes
+  where it stopped at the next call (the `.part` file is kept);
+- extracts the 7z archives: the GeoPackages side by side in the folder, the
+  documentation (`*.pdf`, `*.xml`, `*.html`) in its `_docs` subfolder, then
+  deletes the archive; patterns set with `data` and `docs`, extraction turned
+  off with `extract=False`;
+- does not download again an archive whose files are already extracted with
+  the right size: it only reads the header of the remote archive (a few tens
+  of KB).
 
-La structure des archives dépend de la zone : la BD TOPO d'une région contient un seul GeoPackage, celle d'un territoire comme Saint-Pierre-et-Miquelon un GeoPackage par couche.
+The structure of the archives depends on the zone: the BD TOPO of a region
+holds a single GeoPackage, that of a territory such as Saint-Pierre-et-Miquelon
+one GeoPackage per layer.
 
-## Jeux de données de data.gouv.fr
+## Datasets of data.gouv.fr
 
 ```python
 from urbandata_fr import DataGouv
@@ -125,80 +157,120 @@ from urbandata_fr import DataGouv
 dg = DataGouv()
 dg.search_datasets("accidents corporels", organization="Ministère de l'intérieur")
 
-# Fichiers de la dernière édition des BAAC (identifiant ou slug du jeu)
+# Files of the latest edition of the BAAC (id or slug of the dataset)
 baac = dg.search("53698f4ca3a729239d2036df", latest=True)
 
-# Un sous-dossier par édition : baac/2025/...
+# One subfolder per edition: baac/2025/...
 paths = dg.download("baac", resources=baac, by_edition=True)
 ```
 
-`search` renvoie une ligne par fichier (ressource) du jeu, avec sa taille et son empreinte (SHA-1 le plus souvent), vérifiées après le téléchargement. L'édition de chaque fichier est la date ISO écrite dans son titre ou son nom de fichier : `2025` pour `Usagers_2025.csv`, `2026-11` pour `2026-11.csv` ; la date la plus précise l'emporte, et un titre avec deux dates différentes (« de 2005 à 2010 ») n'a pas d'édition. Critères : `title`, `exclude_title` (fichiers dont le titre contient ce texte écartés), `format`, `type` (`main` par défaut, `None` pour tous), `edition` et `latest` (fichiers de l'édition la plus récente).
+`search` returns one row per file (resource) of the dataset, with its size and
+checksum (SHA-1 most often), checked after the download. The edition of each
+file is the ISO date written in its title or file name: `2025` for
+`Usagers_2025.csv`, `2026-11` for `2026-11.csv`; the most precise date wins,
+and a title with two different dates ("de 2005 à 2010") has no edition.
+Criteria: `title`, `exclude_title` (files whose title contains this text are
+left out), `format`, `type` (`main` by default, `None` for all), `edition` and
+`latest` (files of the most recent edition).
 
-Les fichiers prennent le nom de leur titre quand c'est un nom de fichier, sinon celui de leur URL.
+Files are named by their title when it is a file name, else by their URL.
 
-## Options communes de téléchargement
+See the tutorial [Downloading from data.gouv.fr](https://chourmo.github.io/urbandata-fr/tutorials/datagouv.html).
 
-- `by_edition=True` range chaque fichier dans un sous-dossier nommé par son édition (`2025`, `2026-11`, `2026-03-15`), comme les éditions d'un catalogue cataloghelpers ; une ressource sans édition est refusée.
-- Deux ressources qui seraient écrites dans le même fichier sont refusées avant tout téléchargement.
+## Common download options
 
-## Synchronisation avec un catalogue cataloghelpers
+- `by_edition=True` puts each file in a subfolder named by its edition (`2025`,
+  `2026-11`, `2026-03-15`), as the editions of a cataloghelpers catalog; a
+  resource without edition is refused.
+- Two resources that would be written to the same file are refused before any
+  download.
 
-Un jeu Sources d'un catalogue [cataloghelpers](https://github.com/chourmo/cataloghelpers) décrit son téléchargement dans la clé `download` de son `metadata.yaml` :
+## Synchronisation with a cataloghelpers catalog
+
+A Sources dataset of a [cataloghelpers](https://github.com/chourmo/cataloghelpers)
+catalog describes its download in the `download` key of its `metadata.yaml`:
 
 ```yaml
 download:
-  provider: geoplateforme      # geoplateforme ou datagouv
+  provider: geoplateforme      # geoplateforme or datagouv
   search: {product: BDTOPO, zone: R93, format: GPKG, title: TOUSTHEMES}
-  options: {extract: true}     # facultatif : arguments de download
+  options: {extract: true}     # optional: arguments of download
 ```
 
-`search` reçoit les arguments de la méthode `search` du fournisseur, `options` ceux de son `download` (sauf `by_edition` et `strict`, fixés par `sync`). `validate_download(config)` liste les problèmes d'une configuration.
+`search` takes the arguments of the `search` method of the provider, `options`
+those of its `download` (except `by_edition` and `strict`, set by `sync`).
+`validate_download(config)` lists the problems of a configuration.
 
 ```python
 from urbandata_fr import sync
 
-dataset = catalog.dataset("BDTOPO", "Sources", "bdtopo_r93")
-sync(dataset)                   # à blanc : fichiers des éditions à télécharger, avec leur taille
-sync(dataset, apply=True)       # télécharge
-sync(dataset, since="2024")     # complète aussi l'historique depuis 2024
+dataset = catalog.dataset("BDTOPO/Sources/bdtopo_r93")
+sync(dataset)                   # dry run: files of the editions to download, with their size
+sync(dataset, apply=True)       # downloads
+sync(dataset, since="2024")     # also completes the history since 2024
 ```
 
-`sync` ne télécharge que les éditions publiées plus récentes que la dernière édition du jeu (la dernière publiée si le jeu est vide) : une édition supprimée par la purge de cataloghelpers n'est pas retéléchargée. Chaque édition est téléchargée dans un dossier caché `_<édition>.download` du jeu, renommé `<édition>` une fois tous ses fichiers présents et vérifiés ; un téléchargement interrompu reprend au prochain appel, et `urbandata_fr.sync.clean(dataset)` supprime ces dossiers.
+`sync` only downloads the published editions more recent than the latest
+edition of the dataset (the latest published one if the dataset is empty): an
+edition deleted by the purge of cataloghelpers is not downloaded again. Each
+edition is downloaded into a hidden folder `_<edition>.download` of the
+dataset, renamed `<edition>` once all its files are there and checked; an
+interrupted download resumes at the next call, and
+`urbandata_fr.sync.clean(dataset)` deletes these folders.
 
-urbandata-fr n'importe pas cataloghelpers : `sync` n'utilise que `path`, `metadata()` et `editions()` du jeu. Les fichiers sans édition (par exemple les données agrégées « de 2005 à 2010 » des BAAC) sont laissés de côté, et transport.data.gouv.fr n'est pas encore pris en charge (les GTFS sont rangés par semaine).
+urbandata-fr does not import cataloghelpers: `sync` only uses the `path`,
+`metadata()` and `editions()` of the dataset. Files without edition (e.g. the
+aggregated data "de 2005 à 2010" of the BAAC) are left out, and
+transport.data.gouv.fr is not supported yet (GTFS are stored by week).
 
-## Conversion en Parquet
+See the tutorial [Keeping a catalog up to date](https://chourmo.github.io/urbandata-fr/tutorials/catalog.html).
 
-`convert` écrit un fichier CSV, Shapefile ou GeoJSON en Parquet (GeoParquet pour les données géographiques), au plus près de la source : mêmes colonnes, mêmes noms, mêmes valeurs. Seul le stockage est optimisé : types choisis d'après les valeurs, compression ZSTD (niveau 9) et row groups de 100 000 lignes. Les corrections et harmonisations relèvent des librairies de domaine.
+## Conversion to Parquet
+
+`convert` writes a CSV, Shapefile or GeoJSON file to Parquet (GeoParquet for
+geographic data), as close as possible to the source: same columns, same
+names, same values. Only the storage is optimized: types chosen from the
+values, ZSTD compression (level 9) and row groups of 100,000 rows. Corrections
+and harmonizations belong to the domain libraries.
 
 ```python
 from urbandata_fr import convert, infer_types
 
-convert("bpe18_ensemble_xy.zip", "bpe.parquet", edition="2018")   # fichier zippé, lu sans extraction
-convert("communes.zip", "communes.parquet", member="dir/communes.shp")  # archive à plusieurs fichiers
-convert("trajets.csv", "trajets.parquet", types={"code_insee": "string"})  # types imposés
-infer_types("trajets.csv")      # types que convert donnerait aux colonnes d'un CSV
+convert("bpe18_ensemble_xy.zip", "bpe.parquet", edition="2018")   # zipped file, read without extracting
+convert("communes.zip", "communes.parquet", member="dir/communes.shp")  # archive with several files
+convert("trajets.csv", "trajets.parquet", types={"code_insee": "string"})  # imposed types
+infer_types("trajets.csv")      # types convert would give to the columns of a CSV
 ```
 
-- CSV : séparateur (`;`, `,`, tabulation, `|`) et encodage (UTF-8, sinon cp1252) détectés ; lecture en flux, en deux passes (types, puis écriture), donc en mémoire bornée quelle que soit la taille du fichier. Une colonne est du texte sauf si toutes ses valeurs sont des entiers (type le plus petit possible), des décimaux, des dates ISO ou des dates-heures ISO (en UTC si chaque valeur a un décalage horaire). Les valeurs à zéro initial (`01`, `0123`) et les entiers trop grands gardent la colonne en texte, comme les codes. Les champs vides sont des valeurs manquantes.
-- Un code sans zéro initial (codes INSEE d'un fichier régional, SIREN…) est lu comme un entier : imposer `types={"colonne": "string"}` pour garder le même schéma d'une édition à l'autre.
-- Shapefile et GeoJSON : lus avec geopandas (pyogrio), système de coordonnées d'origine conservé.
-- Le fichier est écrit sous un nom caché (`_<nom>.part`), puis renommé une fois complet ; il contient le bloc de provenance de [provenancehelpers](https://github.com/chourmo/provenancehelpers) (nom du fichier source, jamais son dossier ; édition et jeu si donnés ; séparateur, encodage et types imposés).
-- Les fichiers Excel viendront plus tard (feuilles, en-têtes et plages à paramétrer).
+- CSV: delimiter (`;`, `,`, tab, `|`) and encoding (UTF-8, else cp1252)
+  detected; streamed in two passes (types, then writing), so in bounded memory
+  whatever the size of the file. A column is text unless all its values are
+  integers (smallest possible type), decimals, ISO dates or ISO timestamps (in
+  UTC if every value has a time offset). Values with a leading zero (`01`,
+  `0123`) and integers too large keep the column as text, as codes do. Empty
+  fields are missing values.
+- A code without a leading zero (INSEE codes of a regional file, SIREN…) is
+  read as an integer: impose `types={"column": "string"}` to keep the same
+  schema from one edition to the next.
+- Shapefile and GeoJSON: read with geopandas (pyogrio), original coordinate
+  reference system kept.
+- The file is written under a hidden name (`_<name>.part`), then renamed once
+  complete; it holds the provenance block of
+  [provenancehelpers](https://github.com/chourmo/provenancehelpers) (name of
+  the source file, never its folder; edition and dataset if given; delimiter,
+  encoding and imposed types).
+- Excel files will come later (sheets, headers and ranges to set).
 
-## Token d'API
-
-Pour transport.data.gouv.fr, le token est facultatif. Il s'obtient dans l'[espace réutilisateur](https://transport.data.gouv.fr/espace_reutilisateur) de transport.data.gouv.fr et se transmet avec `--token` ou `TransportDataGouv(token=...)`.
-
-## Développement
+## Development
 
 ```bash
-pixi run test                     # tests, sans réseau
-pixi run pytest -m network        # tests qui interrogent les vraies API
-pixi run lint                     # vérification avec ruff
-pixi run format                   # formatage avec ruff
+pixi run test                     # tests, without network
+pixi run pytest -m network        # tests calling the real APIs
+pixi run lint                     # check with ruff
+pixi run format                   # format with ruff
+pixi run -e docs docs             # documentation, in docs/_build/html
 ```
 
-## Licence
+## License
 
 MIT

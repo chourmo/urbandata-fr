@@ -146,8 +146,9 @@ def sync(
 
     Returns
     -------
-    The files of the editions to download (or downloaded), as returned by
-    the provider's search.
+    DataFrame
+        The files of the editions to download (or downloaded), as returned
+        by the provider's search.
 
     Raises
     ------

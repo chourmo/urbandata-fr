@@ -2,7 +2,7 @@
 description = "Search and download French open data on urban mobility"
 name = "urbandata-fr"
 requires-python = ">=3.10"
-version = "0.6.1"
+version = "0.6.2"
 # Keep in sync with [tool.pixi.dependencies] and
 # [tool.pixi.package.run-dependencies].
 dependencies = [
@@ -30,7 +30,7 @@ preview = ["pixi-build"]
 
 [tool.pixi.package]
 name = "urbandata-fr"
-version = "0.6.1"
+version = "0.6.2"
 
 [tool.pixi.pypi-dependencies]
 urbandata-fr = { path = ".", editable = true }
@@ -60,6 +60,19 @@ pyarrow = ">=26.0.1,<27"
 geopandas = ">=1.2.1,<2"
 pyogrio = ">=0.13.0,<0.14"
 provenancehelpers = ">=0.2.0,<0.3"
+# tutorials (docs/tutorials/catalog.md) and their tests only
+cataloghelpers = ">=1.0.0,<2"
+
+[tool.pixi.feature.docs.dependencies]
+sphinx = ">=9.2.0,<10"
+pydata-sphinx-theme = ">=0.25.0,<0.26"
+myst-parser = ">=5.2.0,<6"
+
+[tool.pixi.feature.docs.tasks]
+docs = "sphinx-build -W --keep-going -b html docs docs/_build/html"
+
+[tool.pixi.environments]
+docs = ["docs"]
 
 [tool.pixi.tasks]
 test = "pytest"
@@ -71,7 +84,7 @@ pre-commit-install = "pre-commit install"
 pythonpath = ["src"]
 testpaths = ["tests"]
 addopts = "-m 'not network'"
-markers = ["network: calls the real transport.data.gouv.fr and geo.api.gouv.fr APIs"]
+markers = ["network: calls the real APIs (transport.data.gouv.fr, geo.api.gouv.fr, Géoplateforme, data.gouv.fr)"]
 
 [tool.ruff]
 line-length = 100

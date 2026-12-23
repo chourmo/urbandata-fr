@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.6.2 (2026-12-23)
+
+- Documentation site (Sphinx, published on GitHub Pages:
+  https://chourmo.github.io/urbandata-fr/) with the API reference and two
+  tutorials, "Downloading from data.gouv.fr" and "Keeping a catalog up to
+  date" (sync and convert with a cataloghelpers catalog); their code is
+  tested, offline against a fake data.gouv.fr and with the `network` marker
+  against the real one.
+- README in English, like the documentation and the docstrings.
+- Docstrings: the Returns sections of `DataGouv.search`,
+  `Geoplateforme.search`, `TransportDataGouv.filters` and `sync` are
+  rendered correctly.
+- Development environment: cataloghelpers (tutorials) and a `docs`
+  environment (`pixi run -e docs docs`).
+
 ## 0.6.1 (2026-12-23)
 
 - Accepts provenancehelpers 0.2 (`>=0.1.0,<0.3`), so that urbandata-fr can be
