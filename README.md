@@ -167,6 +167,25 @@ sync(dataset, since="2024")     # complète aussi l'historique depuis 2024
 
 urbandata-fr n'importe pas cataloghelpers : `sync` n'utilise que `path`, `metadata()` et `editions()` du jeu. Les fichiers sans édition (par exemple les données agrégées « de 2005 à 2010 » des BAAC) sont laissés de côté, et transport.data.gouv.fr n'est pas encore pris en charge (les GTFS sont rangés par semaine).
 
+## Conversion en Parquet
+
+`convert` écrit un fichier CSV, Shapefile ou GeoJSON en Parquet (GeoParquet pour les données géographiques), au plus près de la source : mêmes colonnes, mêmes noms, mêmes valeurs. Seul le stockage est optimisé : types choisis d'après les valeurs, compression ZSTD (niveau 9) et row groups de 100 000 lignes. Les corrections et harmonisations relèvent des librairies de domaine.
+
+```python
+from urbandata_fr import convert, infer_types
+
+convert("bpe18_ensemble_xy.zip", "bpe.parquet", edition="2018")   # fichier zippé, lu sans extraction
+convert("communes.zip", "communes.parquet", member="dir/communes.shp")  # archive à plusieurs fichiers
+convert("trajets.csv", "trajets.parquet", types={"code_insee": "string"})  # types imposés
+infer_types("trajets.csv")      # types que convert donnerait aux colonnes d'un CSV
+```
+
+- CSV : séparateur (`;`, `,`, tabulation, `|`) et encodage (UTF-8, sinon cp1252) détectés ; lecture en flux, en deux passes (types, puis écriture), donc en mémoire bornée quelle que soit la taille du fichier. Une colonne est du texte sauf si toutes ses valeurs sont des entiers (type le plus petit possible), des décimaux, des dates ISO ou des dates-heures ISO (en UTC si chaque valeur a un décalage horaire). Les valeurs à zéro initial (`01`, `0123`) et les entiers trop grands gardent la colonne en texte, comme les codes. Les champs vides sont des valeurs manquantes.
+- Un code sans zéro initial (codes INSEE d'un fichier régional, SIREN…) est lu comme un entier : imposer `types={"colonne": "string"}` pour garder le même schéma d'une édition à l'autre.
+- Shapefile et GeoJSON : lus avec geopandas (pyogrio), système de coordonnées d'origine conservé.
+- Le fichier est écrit sous un nom caché (`_<nom>.part`), puis renommé une fois complet ; il contient le bloc de provenance de [provenancehelpers](https://github.com/chourmo/provenancehelpers) (nom du fichier source, jamais son dossier ; édition et jeu si donnés ; séparateur, encodage et types imposés).
+- Les fichiers Excel viendront plus tard (feuilles, en-têtes et plages à paramétrer).
+
 ## Token d'API
 
 Pour transport.data.gouv.fr, le token est facultatif. Il s'obtient dans l'[espace réutilisateur](https://transport.data.gouv.fr/espace_reutilisateur) de transport.data.gouv.fr et se transmet avec `--token` ou `TransportDataGouv(token=...)`.

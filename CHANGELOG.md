@@ -1,5 +1,19 @@
 # Changelog
 
+## Unreleased
+
+- New `convert(source, dest)`: writes a CSV, Shapefile or GeoJSON file (or
+  one inside a zip archive, read without extracting it) to Parquet or
+  GeoParquet, as close as possible to the source (same columns, names and
+  values). Only the storage is optimized: column types inferred from the
+  values (smallest integers, decimals, ISO dates and timestamps; values with
+  leading zeros and integers beyond int64 stay text), ZSTD level 9, row
+  groups of 100,000 rows, provenance block of provenancehelpers. CSV files
+  are streamed in two passes (bounded memory); delimiter and encoding
+  (UTF-8 or cp1252) are detected; `types` imposes column types.
+- New `infer_types(source)`: the column types `convert` would give to a CSV.
+- New dependencies: pyarrow, geopandas, pyogrio and provenancehelpers.
+
 ## 0.5.1 (2026-12-23)
 
 - `DataGouv.search(exclude_title=...)`: leaves out the resources whose title
