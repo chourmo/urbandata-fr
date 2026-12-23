@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.6.1 (2026-12-23)
 
 - Accepts provenancehelpers 0.2 (`>=0.1.0,<0.3`), so that urbandata-fr can be
   installed with cataloghelpers 0.9 and urbanstreets 0.5; the development
