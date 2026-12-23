@@ -1,8 +1,13 @@
 # urbandata-fr
 
-Outils Python pour chercher et télécharger les données ouvertes de [transport.data.gouv.fr](https://transport.data.gouv.fr), le point d'accès national (PAN) aux données de transport.
+Outils Python pour chercher et télécharger des données ouvertes françaises utiles à l'analyse urbaine :
 
-Le paquet permet :
+- [transport.data.gouv.fr](https://transport.data.gouv.fr), le point d'accès national (PAN) aux données de transport (classe `TransportDataGouv`, et la ligne de commande) ;
+- le [service de téléchargement de la Géoplateforme](https://data.geopf.fr/telechargement/capabilities) de l'IGN : BD TOPO, ADMIN EXPRESS et les autres produits téléchargeables (classe `Geoplateforme`).
+
+Chaque fournisseur a la même interface : `search(...)` renvoie un DataFrame, une ligne par fichier téléchargeable, et `download(dossier, ...)` télécharge les lignes d'une recherche.
+
+Pour transport.data.gouv.fr, le paquet permet :
 
 - de chercher des ressources par AOM (autorité organisatrice de la mobilité), département, région, type de jeu de données, format ou titre ;
 - de ne garder que la version la plus récente de chaque ressource ;
@@ -84,9 +89,36 @@ api.aoms_in_departement(["2A", "2B"])
 
 Un téléchargement interrompu ne laisse pas de fichier incomplet : les données sont écrites dans un fichier `.part`, renommé à la fin.
 
+## Produits de l'IGN (Géoplateforme)
+
+```python
+from urbandata_fr import Geoplateforme
+
+ign = Geoplateforme()
+ign.products()          # produits téléchargeables : BDTOPO, ADMIN-EXPRESS-COG...
+ign.zones("BDTOPO")     # zones d'un produit : D013, R93, FXX...
+
+# Dernière édition de la BD TOPO de la région 93, tous thèmes, en GeoPackage
+bdtopo = ign.search("BDTOPO", zone="R93", format="GPKG", title="TOUSTHEMES", latest=True)
+
+# Téléchargement et extraction dans un dossier par édition
+edition = bdtopo["edition"].iloc[0]          # par exemple "2026-09-15"
+paths = ign.download(f"bdtopo_r93/{edition}", resources=bdtopo)
+```
+
+`search` renvoie une ligne par fichier, avec l'édition (date ISO), la taille et l'empreinte MD5 publiées par l'IGN. Critères : `zone`, `format`, `title` (texte contenu dans le nom de l'entrée, par exemple `TOUSTHEMES` ou `TRANSPORT` pour la BD TOPO), `edition` (date ou début de date, par exemple `"2026"`) et `latest` (dernière édition de chaque zone, format et série ; une série est le nom de l'entrée sans numéro de version ni date).
+
+`download` :
+
+- vérifie la taille et l'empreinte de chaque archive ; un téléchargement interrompu reprend là où il s'est arrêté au prochain appel (fichier `.part` gardé) ;
+- extrait les archives 7z : les GeoPackage côte à côte dans le dossier, la documentation (`*.pdf`, `*.xml`, `*.html`) dans son sous-dossier `_docs`, puis supprime l'archive ; motifs modifiables avec `data` et `docs`, extraction désactivée avec `extract=False` ;
+- ne retélécharge pas une archive dont les fichiers sont déjà extraits avec la bonne taille : il ne lit que l'en-tête de l'archive distante (quelques dizaines de Ko).
+
+La structure des archives dépend de la zone : la BD TOPO d'une région contient un seul GeoPackage, celle d'un territoire comme Saint-Pierre-et-Miquelon un GeoPackage par couche.
+
 ## Token d'API
 
-Le token est facultatif. Il s'obtient dans l'[espace réutilisateur](https://transport.data.gouv.fr/espace_reutilisateur) de transport.data.gouv.fr et se transmet avec `--token` ou `TransportDataGouv(token=...)`.
+Pour transport.data.gouv.fr, le token est facultatif. Il s'obtient dans l'[espace réutilisateur](https://transport.data.gouv.fr/espace_reutilisateur) de transport.data.gouv.fr et se transmet avec `--token` ou `TransportDataGouv(token=...)`.
 
 ## Développement
 
