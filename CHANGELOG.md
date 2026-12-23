@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.6.0 (2026-12-23)
 
 - New `convert(source, dest)`: writes a CSV, Shapefile or GeoJSON file (or
   one inside a zip archive, read without extracting it) to Parquet or
