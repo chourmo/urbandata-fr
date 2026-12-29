@@ -25,7 +25,9 @@ class FakeDataset:
 
     def editions(self):
         return sorted(
-            p.name for p in self.path.iterdir() if p.is_dir() and not p.name.startswith("_")
+            p.name
+            for p in self.path.iterdir()
+            if p.is_dir() and not p.name.startswith("_")
         )
 
     def __repr__(self):
@@ -54,10 +56,14 @@ class FakeDataGouv(DataGouv):
                     "url": f"{self.server.url}/{name}",
                     "size": len(data),
                     "checksum": "sha1:"
-                    + hashlib.sha1(b"x" if edition in self.broken else data).hexdigest(),
+                    + hashlib.sha1(
+                        b"x" if edition in self.broken else data
+                    ).hexdigest(),
                 }
             )
-        rows.append({**rows[0], "resource_id": "doc", "title": "doc.pdf", "edition": None})
+        rows.append(
+            {**rows[0], "resource_id": "doc", "title": "doc.pdf", "edition": None}
+        )
         return pd.DataFrame(rows)
 
 
@@ -107,7 +113,9 @@ def test_pending_empty_dataset_takes_the_latest(dataset, server):
 
 def test_pending_newer_than_local_only(dataset, server):
     (dataset.path / "2025").mkdir()
-    assert pending(dataset, provider=FakeDataGouv(server))["edition"].tolist() == ["2026"]
+    assert pending(dataset, provider=FakeDataGouv(server))["edition"].tolist() == [
+        "2026"
+    ]
     (dataset.path / "2026").mkdir()
     assert pending(dataset, provider=FakeDataGouv(server)).empty
 
@@ -168,7 +176,11 @@ def test_sync_leaves_a_cache_of_tiles(tmp_path, provider):
     dataset = FakeDataset(tmp_path / "tiles", {"provider": provider})
     (dataset.path / "tile.tif").write_bytes(b"x")
     assert validate_download(dataset.download) == []
-    for files in (sync(dataset), sync(dataset, apply=True), pending(dataset, since="2020")):
+    for files in (
+        sync(dataset),
+        sync(dataset, apply=True),
+        pending(dataset, since="2020"),
+    ):
         assert files.empty
         assert {"edition", "size", "url"} <= set(files.columns)
     assert [p.name for p in dataset.path.iterdir()] == ["tile.tif"]

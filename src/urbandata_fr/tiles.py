@@ -33,7 +33,13 @@ RESOURCE_COLUMNS = [
 BLOCK = 512
 
 # GeoTIFF tags
-PIXEL_SCALE, TIEPOINT, GEO_KEYS, GDAL_METADATA, NODATA = 33550, 33922, 34735, 42112, 42113
+PIXEL_SCALE, TIEPOINT, GEO_KEYS, GDAL_METADATA, NODATA = (
+    33550,
+    33922,
+    34735,
+    42112,
+    42113,
+)
 
 
 def date(text) -> str | None:
@@ -91,14 +97,18 @@ def retile(source: Path, path: Path, url: str, bands: tuple[str, ...]) -> None:
         raise ValueError(f"{path.name}: the answer is not a TIFF file ({e})") from e
     with tif:
         page = tif.pages[0]
-        end = max(o + n for o, n in zip(page.dataoffsets, page.databytecounts, strict=True))
+        end = max(
+            o + n for o, n in zip(page.dataoffsets, page.databytecounts, strict=True)
+        )
         if end > source.stat().st_size:
             raise ValueError(f"{path.name}: the file received is truncated")
         shape = (int(params["HEIGHT"]), int(params["WIDTH"]))
         if len(bands) > 1:
             shape += (len(bands),)
         if page.shape != shape:
-            raise ValueError(f"{path.name}: image of {page.shape} pixels, {shape} expected")
+            raise ValueError(
+                f"{path.name}: image of {page.shape} pixels, {shape} expected"
+            )
         tags = page.tags
         if PIXEL_SCALE not in tags or TIEPOINT not in tags:
             raise ValueError(f"{path.name}: the image has no geographic position")
@@ -144,7 +154,9 @@ class TileProvider(Provider):
     image service of the Géoplateforme.
     """
 
-    def _features(self, typename: str, bounds, sort_by: str | None = None) -> list[dict]:
+    def _features(
+        self, typename: str, bounds, sort_by: str | None = None
+    ) -> list[dict]:
         """Features of a WFS layer intersecting bounds, all pages."""
         features: list[dict] = []
         while True:
@@ -223,8 +235,19 @@ class TileProvider(Provider):
         **criteria
             Arguments of `search` (area, layer).
         """
-        if resources is not None and "layer" in resources and resources["layer"].nunique() > 1:
+        if (
+            resources is not None
+            and "layer" in resources
+            and resources["layer"].nunique() > 1
+        ):
             raise ValueError("Download each layer into its own folder")
         return await self._download(
-            folder, resources, overwrite, max_concurrent, criteria, {}, by_edition, strict
+            folder,
+            resources,
+            overwrite,
+            max_concurrent,
+            criteria,
+            {},
+            by_edition,
+            strict,
         )

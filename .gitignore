@@ -9,3 +9,6 @@ __pycache__/
 __marimo__/
 .DS_Store
 docs/_build/
+
+# files downloaded by the examples
+downloads/

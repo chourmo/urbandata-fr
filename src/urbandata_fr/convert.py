@@ -182,7 +182,11 @@ def _member(source: Path, member: str | None) -> str | None:
         if member not in names:
             raise ValueError(f"'{member}' is not in {source.name}.")
         return member
-    found = [n for n in names if PurePosixPath(n).suffix.lower() in CSV_SUFFIXES | GEO_SUFFIXES]
+    found = [
+        n
+        for n in names
+        if PurePosixPath(n).suffix.lower() in CSV_SUFFIXES | GEO_SUFFIXES
+    ]
     if len(found) != 1:
         raise ValueError(
             f"{source.name} holds {len(found)} convertible files"

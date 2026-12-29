@@ -90,7 +90,9 @@ class _RemoteFile(io.RawIOBase):
         if self.pos >= self.size:
             return 0
         end = min(self.pos + len(buffer), self.size) - 1
-        with self.provider._open(self.url, {"Range": f"bytes={self.pos}-{end}"}) as resp:
+        with self.provider._open(
+            self.url, {"Range": f"bytes={self.pos}-{end}"}
+        ) as resp:
             if resp.status != 206:
                 raise OSError(f"{self.url}: the server does not accept Range requests")
             data = resp.read()
@@ -156,18 +158,25 @@ class Geoplateforme(Provider):
                             "updated": _text(e, "atom:updated"),
                         }
                     )
-            self._products = pd.DataFrame(rows, columns=["product", "description", "updated"])
+            self._products = pd.DataFrame(
+                rows, columns=["product", "description", "updated"]
+            )
         return self._products
 
     def zones(self, product: str) -> pd.DataFrame:
         """Zones of a product (e.g. D013, R93, FXX), with their label."""
         feed = self._feed(f"resource/{urllib.parse.quote(product)}", limit=1)
         rows = [
-            {"zone": z.get("term"), "label": z.get("label")} for z in feed.findall("gpf:zone", NS)
+            {"zone": z.get("term"), "label": z.get("label")}
+            for z in feed.findall("gpf:zone", NS)
         ]
-        return pd.DataFrame(rows, columns=["zone", "label"]).sort_values("zone", ignore_index=True)
+        return pd.DataFrame(rows, columns=["zone", "label"]).sort_values(
+            "zone", ignore_index=True
+        )
 
-    def _entries(self, product: str, zone: str | None, format: str | None) -> list[dict]:
+    def _entries(
+        self, product: str, zone: str | None, format: str | None
+    ) -> list[dict]:
         params = {k: v for k, v in {"zone": zone, "format": format}.items() if v}
         entries = []
         for page in self._pages(f"resource/{urllib.parse.quote(product)}", **params):
@@ -244,9 +253,13 @@ class Geoplateforme(Provider):
             name), title, zone, format, edition (ISO date), updated, url, size
             (bytes) and checksum (``"md5:<hex>"``).
         """
-        entries = pd.DataFrame(self._entries(product, zone, format), columns=RESOURCE_COLUMNS[:7])
+        entries = pd.DataFrame(
+            self._entries(product, zone, format), columns=RESOURCE_COLUMNS[:7]
+        )
         if title:
-            entries = entries[entries["title"].str.lower().str.contains(title.lower(), regex=False)]
+            entries = entries[
+                entries["title"].str.lower().str.contains(title.lower(), regex=False)
+            ]
         if edition:
             entries = entries[entries["edition"].fillna("").str.startswith(edition)]
         if latest and not entries.empty:
@@ -268,7 +281,9 @@ class Geoplateforme(Provider):
         """Files of a remote 7z archive, (name, size), read from its header only."""
         remote = _RemoteFile(self, row["url"], int(row["size"]))
         with py7zr.SevenZipFile(io.BufferedReader(remote, 1 << 16)) as z:
-            return [(f.filename, f.uncompressed) for f in z.list() if not f.is_directory]
+            return [
+                (f.filename, f.uncompressed) for f in z.list() if not f.is_directory
+            ]
 
     @staticmethod
     def _targets(members, folder: Path, data, docs) -> dict[str, Path]:
@@ -283,7 +298,9 @@ class Geoplateforme(Provider):
             else:
                 continue
             if target in targets.values():
-                raise ValueError(f"Two files of the archive would be written to {target}")
+                raise ValueError(
+                    f"Two files of the archive would be written to {target}"
+                )
             targets[name] = target
         return targets
 
@@ -392,5 +409,12 @@ class Geoplateforme(Provider):
         """
         options = {"extract": extract, "data": tuple(data), "docs": tuple(docs)}
         return await self._download(
-            folder, resources, overwrite, max_concurrent, criteria, options, by_edition, strict
+            folder,
+            resources,
+            overwrite,
+            max_concurrent,
+            criteria,
+            options,
+            by_edition,
+            strict,
         )

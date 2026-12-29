@@ -80,7 +80,9 @@ class Provider:
         return {"User-Agent": USER_AGENT}
 
     def _open(self, url: str, headers: dict[str, str] | None = None):
-        req = urllib.request.Request(url, headers={**self._headers(), **(headers or {})})
+        req = urllib.request.Request(
+            url, headers={**self._headers(), **(headers or {})}
+        )
         return urllib.request.urlopen(req, timeout=self.timeout)
 
     def _get(self, url: str) -> bytes:
@@ -201,7 +203,14 @@ class Provider:
             Arguments of `search`.
         """
         return await self._download(
-            folder, resources, overwrite, max_concurrent, criteria, {}, by_edition, strict
+            folder,
+            resources,
+            overwrite,
+            max_concurrent,
+            criteria,
+            {},
+            by_edition,
+            strict,
         )
 
     @staticmethod
@@ -210,7 +219,9 @@ class Provider:
         if edition is None:
             raise ValueError(f"Resource {row['resource_id']} has no edition")
         if not EDITION.fullmatch(str(edition)):
-            raise ValueError(f"Edition {edition!r} is not an ISO date (2026, 2026-11...)")
+            raise ValueError(
+                f"Edition {edition!r} is not an ISO date (2026, 2026-11...)"
+            )
         return folder / str(edition)
 
     async def _download(
@@ -237,11 +248,15 @@ class Provider:
 
         folder = Path(folder)
         rows = [row for _, row in resources.iterrows()]
-        folders = [self._edition_folder(r, folder) if by_edition else folder for r in rows]
+        folders = [
+            self._edition_folder(r, folder) if by_edition else folder for r in rows
+        ]
         paths = [f / self._filename(r) for f, r in zip(folders, rows, strict=True)]
         twice = sorted({str(p) for p in paths if paths.count(p) > 1})
         if twice:
-            raise ValueError(f"Several resources would be written to {', '.join(twice)}")
+            raise ValueError(
+                f"Several resources would be written to {', '.join(twice)}"
+            )
         for f in set(folders):
             f.mkdir(parents=True, exist_ok=True)
         sem = asyncio.Semaphore(max(1, max_concurrent))
@@ -249,7 +264,9 @@ class Provider:
         async def fetch(row, folder: Path) -> list[Path] | None:
             async with sem:
                 try:
-                    return await asyncio.to_thread(self._get_one, row, folder, overwrite, options)
+                    return await asyncio.to_thread(
+                        self._get_one, row, folder, overwrite, options
+                    )
                 except (OSError, http.client.HTTPException, ValueError) as e:
                     log.error(
                         "Failed to download resource %s (%s): %s",
@@ -259,7 +276,9 @@ class Provider:
                     )
                     return None
 
-        results = await asyncio.gather(*(fetch(r, f) for r, f in zip(rows, folders, strict=True)))
+        results = await asyncio.gather(
+            *(fetch(r, f) for r, f in zip(rows, folders, strict=True))
+        )
         failed = sum(r is None for r in results)
         if failed:
             log.warning("%d of %d downloads failed", failed, len(rows))
@@ -278,4 +297,6 @@ class Provider:
         except RuntimeError:
             return asyncio.run(self.download_async(*args, **kwargs))
         with ThreadPoolExecutor(1) as pool:
-            return pool.submit(asyncio.run, self.download_async(*args, **kwargs)).result()
+            return pool.submit(
+                asyncio.run, self.download_async(*args, **kwargs)
+            ).result()

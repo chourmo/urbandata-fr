@@ -80,7 +80,9 @@ class LidarHD(TileProvider):
                 continue
             name = Path(query(url).get("FILENAME", "")).stem
             if not name:
-                log.warning("Tile %s has no file name, left out", p.get("coordonnees_nw"))
+                log.warning(
+                    "Tile %s has no file name, left out", p.get("coordonnees_nw")
+                )
                 continue
             rows.append(
                 {
@@ -93,12 +95,19 @@ class LidarHD(TileProvider):
                     "url": url,
                     # the footprints are 1 km squares, up to a rounding error
                     "geometry": shapely.box(
-                        *(round(v) for v in shapely.geometry.shape(feature["geometry"]).bounds)
+                        *(
+                            round(v)
+                            for v in shapely.geometry.shape(feature["geometry"]).bounds
+                        )
                     ),
                 }
             )
-        tiles = gpd.GeoDataFrame(rows, columns=RESOURCE_COLUMNS, geometry="geometry", crs=CRS)
-        tiles = covering(geom, tiles).sort_values("updated", kind="stable", na_position="first")
+        tiles = gpd.GeoDataFrame(
+            rows, columns=RESOURCE_COLUMNS, geometry="geometry", crs=CRS
+        )
+        tiles = covering(geom, tiles).sort_values(
+            "updated", kind="stable", na_position="first"
+        )
         tiles = tiles.drop_duplicates("resource_id", keep="last")
         tiles = tiles.sort_values("resource_id", ignore_index=True)
         if tiles.empty:

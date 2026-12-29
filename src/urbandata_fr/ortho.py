@@ -12,7 +12,9 @@ from .provider import log
 from .tiles import CRS, RESOURCE_COLUMNS, TileProvider, as_area, covering, date
 
 WMS_URL = "https://data.geopf.fr/wms-r"
-MOSAIC = "ORTHOIMAGERY.ORTHOPHOTOS.GRAPHE-MOSAIQUAGE:graphe_bdortho"  # dates of the flights
+MOSAIC = (
+    "ORTHOIMAGERY.ORTHOPHOTOS.GRAPHE-MOSAIQUAGE:graphe_bdortho"  # dates of the flights
+)
 
 # layer of the image service and names of its bands
 LAYERS = {
@@ -128,7 +130,8 @@ class BDOrtho(TileProvider):
         grid = gpd.GeoDataFrame(
             {"col": [c for c, _ in cells], "row": [r for _, r in cells]},
             geometry=[
-                shapely.box(c * TILE, (r - 1) * TILE, (c + 1) * TILE, r * TILE) for c, r in cells
+                shapely.box(c * TILE, (r - 1) * TILE, (c + 1) * TILE, r * TILE)
+                for c, r in cells
             ],
             crs=CRS,
         )
@@ -154,5 +157,7 @@ class BDOrtho(TileProvider):
             for t in grid.itertuples()
             if t.Index in dates.index
         ]
-        tiles = gpd.GeoDataFrame(rows, columns=RESOURCE_COLUMNS, geometry="geometry", crs=CRS)
+        tiles = gpd.GeoDataFrame(
+            rows, columns=RESOURCE_COLUMNS, geometry="geometry", crs=CRS
+        )
         return tiles.sort_values("resource_id", ignore_index=True)
