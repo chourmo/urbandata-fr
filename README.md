@@ -250,7 +250,7 @@ catalog describes its download in the `download` key of its `metadata.yaml`:
 
 ```yaml
 download:
-  provider: geoplateforme      # geoplateforme or datagouv
+  provider: geoplateforme      # geoplateforme or datagouv (lidarhd, bdortho: below)
   search: {product: BDTOPO, zone: R93, format: GPKG, title: TOUSTHEMES}
   options: {extract: true}     # optional: arguments of download
 ```
@@ -280,6 +280,12 @@ urbandata-fr does not import cataloghelpers: `sync` only uses the `path`,
 `metadata()` and `editions()` of the dataset. Files without edition (e.g. the
 aggregated data "de 2005 à 2010" of the BAAC) are left out, and
 transport.data.gouv.fr is not supported yet (GTFS are stored by week).
+
+A cache of raster tiles (`provider: lidarhd` or `bdortho`, without `search`) has
+no editions: `sync` accepts it, returns an empty table and leaves the dataset as
+it is, so that a script can synchronise every dataset of a catalog. Its tiles
+are downloaded by area with `LidarHD` or `BDOrtho`, and can be limited in size
+by the purge of cataloghelpers (`retention: {max_size: 20 GB}`).
 
 See the tutorial [Keeping a catalog up to date](https://chourmo.github.io/urbandata-fr/tutorials/catalog.html).
 

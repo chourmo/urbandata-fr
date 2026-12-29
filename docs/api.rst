@@ -47,6 +47,8 @@ Synchronisation with a catalog
 ``urbandata_fr.sync.PROVIDERS`` maps the names usable as ``provider`` in a
 download configuration to their class: ``datagouv`` (`DataGouv`) and
 ``geoplateforme`` (`Geoplateforme`).
+``urbandata_fr.sync.TILE_PROVIDERS`` adds the caches of tiles, ``lidarhd``
+(`LidarHD`) and ``bdortho`` (`BDOrtho`), which ``sync`` leaves as they are.
 
 Conversion to Parquet
 ---------------------

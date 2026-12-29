@@ -8,6 +8,9 @@ Sources dataset of cataloghelpers::
       search: {product: BDTOPO, zone: R93, format: GPKG, title: TOUSTHEMES}
       options: {extract: true}         # optional, arguments of download
 
+A dataset whose provider is ``lidarhd`` or ``bdortho`` is a cache of raster
+tiles, downloaded by area: it has no editions, and sync leaves it as it is.
+
 urbandata-fr does not import cataloghelpers: ``sync`` only uses the
 ``path``, ``metadata()`` and ``editions()`` of the dataset it is given.
 """
@@ -23,6 +26,8 @@ import pandas as pd
 
 from .datagouv import DataGouv
 from .geoplateforme import Geoplateforme
+from .lidar import LidarHD
+from .ortho import BDOrtho
 from .provider import EDITION, Provider, log
 
 PROVIDERS: dict[str, type[Provider]] = {
@@ -31,7 +36,15 @@ PROVIDERS: dict[str, type[Provider]] = {
 }
 """Providers usable in a download configuration, by name."""
 
+TILE_PROVIDERS: dict[str, type[Provider]] = {
+    "lidarhd": LidarHD,
+    "bdortho": BDOrtho,
+}
+"""Providers of tiles by area: their datasets are caches, never synchronised."""
+
 CONFIG_KEYS = {"provider", "search", "options"}
+# Columns of the empty table returned for a cache of tiles
+_CACHE_COLUMNS = ["resource_id", "title", "format", "url", "edition", "size"]
 
 # Arguments of download set by sync itself
 _RESERVED = {"self", "folder", "resources", "by_edition", "strict", "criteria"}
@@ -54,12 +67,14 @@ def validate_download(config) -> list[str]:
     if unknown:
         problems.append(f"unknown keys: {', '.join(sorted(unknown))}")
     name = config.get("provider")
-    if name not in PROVIDERS:
-        problems.append(f"'provider' must be one of {', '.join(sorted(PROVIDERS))}")
+    providers = PROVIDERS | TILE_PROVIDERS
+    if name not in providers:
+        problems.append(f"'provider' must be one of {', '.join(sorted(providers))}")
         return problems
-    cls = PROVIDERS[name]
-    search, options = config.get("search"), config.get("options", {})
-    if not isinstance(search, dict) or not search:
+    cls = providers[name]
+    tiles = name in TILE_PROVIDERS  # the area is given at each download
+    search, options = config.get("search", {} if tiles else None), config.get("options", {})
+    if not isinstance(search, dict) or not (search or tiles):
         problems.append("'search' must be a mapping of search arguments")
     else:
         bad = set(search) - _parameters(cls.search)
@@ -87,7 +102,8 @@ def _config(dataset) -> dict:
 def pending(dataset, since: str | None = None, provider: Provider | None = None) -> pd.DataFrame:
     """Files of the published editions that sync would download.
 
-    The editions more recent than the latest edition of the dataset (the
+    Nothing for a cache of tiles (providers of ``TILE_PROVIDERS``). Else, the
+    editions more recent than the latest edition of the dataset (the
     latest published one if the dataset has none); with ``since``, all the
     published editions from ``since`` on that the dataset lacks.
 
@@ -102,6 +118,9 @@ def pending(dataset, since: str | None = None, provider: Provider | None = None)
         the class given by the configuration.
     """
     config = _config(dataset)
+    if config["provider"] in TILE_PROVIDERS:
+        log.info("%r is a cache of tiles: nothing to synchronise", dataset)
+        return pd.DataFrame(columns=_CACHE_COLUMNS)
     provider = provider or PROVIDERS[config["provider"]]()
     found = provider.search(**config["search"])
     missing = found["edition"].isna()
@@ -158,6 +177,8 @@ def sync(
         If a download failed (the editions already renamed stay).
     """
     config = _config(dataset)
+    if config["provider"] in TILE_PROVIDERS:
+        return pending(dataset)
     provider = provider or PROVIDERS[config["provider"]]()
     files = pending(dataset, since=since, provider=provider)
     if not apply:

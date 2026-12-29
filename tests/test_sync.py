@@ -161,3 +161,34 @@ def test_sync_needs_a_configuration(tmp_path):
     for download in [None, {}, {"provider": "nope", "search": {}}]:
         with pytest.raises(ValueError, match="download configuration"):
             sync(FakeDataset(tmp_path / "x", download))
+
+
+@pytest.mark.parametrize("provider", ["lidarhd", "bdortho"])
+def test_sync_leaves_a_cache_of_tiles(tmp_path, provider):
+    dataset = FakeDataset(tmp_path / "tiles", {"provider": provider})
+    (dataset.path / "tile.tif").write_bytes(b"x")
+    assert validate_download(dataset.download) == []
+    for files in (sync(dataset), sync(dataset, apply=True), pending(dataset, since="2020")):
+        assert files.empty
+        assert {"edition", "size", "url"} <= set(files.columns)
+    assert [p.name for p in dataset.path.iterdir()] == ["tile.tif"]
+
+
+@pytest.mark.parametrize(
+    "config, problem",
+    [
+        ({"provider": "lidarhd", "search": {"layer": "mnt"}}, None),
+        ({"provider": "bdortho", "options": {"max_concurrent": 2}}, None),
+        ({"provider": "lidarhd", "search": {"zone": "R93"}}, "unknown search"),
+        ({"provider": "lidarhd", "search": "mnt"}, "'search' must be"),
+        ({"provider": "bdortho", "options": {"extract": True}}, "unknown download"),
+        ({"provider": "lidar"}, "'provider' must be one of"),
+        ({"provider": "datagouv"}, "'search' must be"),
+    ],
+)
+def test_validate_download_of_tiles(config, problem):
+    problems = validate_download(config)
+    if problem is None:
+        assert problems == []
+    else:
+        assert len(problems) == 1 and problem in problems[0]

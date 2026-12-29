@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- `sync` accepts the download configuration of a cache of tiles (`provider:
+  lidarhd` or `bdortho`) and leaves the dataset as it is, instead of raising an
+  unknown provider error.
+
 ## 0.7.0 (2026-12-29)
 
 - `LidarHD`: searches the LiDAR HD elevation tiles (surface, ground, height) of
