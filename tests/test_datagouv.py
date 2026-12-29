@@ -182,7 +182,7 @@ def rows(server, files: dict[str, bytes], editions):
 def test_download_by_edition(server, tmp_path):
     df = rows(server, {"a_2024.csv": b"a", "a_2025.csv": b"bb"}, ["2024", "2025"])
     paths = DataGouv().download(tmp_path, resources=df, by_edition=True)
-    assert sorted(str(p.relative_to(tmp_path)) for p in paths) == [
+    assert sorted(p.relative_to(tmp_path).as_posix() for p in paths) == [
         "2024/a_2024.csv",
         "2025/a_2025.csv",
     ]

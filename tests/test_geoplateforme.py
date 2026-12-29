@@ -192,10 +192,10 @@ def test_download_extracts_data_and_docs(archive, tmp_path):
     res, _ = archive
     out = tmp_path / "out"
     paths = Geoplateforme().download(out, resources=res)
-    names = sorted(str(p.relative_to(out)) for p in paths)
+    names = sorted(p.relative_to(out).as_posix() for p in paths)
     assert names == ["BDT_R93.gpkg", "_docs/IGNF_R93.xml", "_docs/LISEZ-MOI.pdf"]
     assert (out / "BDT_R93.gpkg").read_bytes() == b"g" * 5000
-    files = sorted(str(p.relative_to(out)) for p in out.rglob("*") if p.is_file())
+    files = sorted(p.relative_to(out).as_posix() for p in out.rglob("*") if p.is_file())
     assert files == names  # no archive, no temporary folder, no shapefile
     assert sorted(p.name for p in out.iterdir()) == ["BDT_R93.gpkg", "_docs"]
 
