@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Lower bounds which can be installed together, tested by the CI: Python 3.12
+  (3.10 was announced but pandas did not install), pandas 3.0.5, geopandas
+  1.1.4, pyogrio 0.12, shapely 2.1.2, provenancehelpers 0.2.0.
+- Tests on Linux, macOS and Windows; code checked by ruff at 88 columns.
+
 ## 0.7.1 (2026-12-29)
 
 - `sync` accepts the download configuration of a cache of tiles (`provider:

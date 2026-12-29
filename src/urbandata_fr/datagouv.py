@@ -74,7 +74,9 @@ class DataGouv(Provider):
     Examples
     --------
     >>> dg = DataGouv()
-    >>> dg.search_datasets("accidents corporels", organization="Ministère de l'intérieur")
+    >>> dg.search_datasets(
+    ...     "accidents corporels", organization="Ministère de l'intérieur"
+    ... )
     >>> baac = dg.search("53698f4ca3a729239d2036df", latest=True)
     >>> dg.download("baac", resources=baac, by_edition=True)  # baac/2025/...
     """
@@ -93,7 +95,9 @@ class DataGouv(Provider):
     def dataset(self, dataset: str, refresh: bool = False) -> dict:
         """A dataset as returned by the API, from its id or slug (cached)."""
         if refresh or dataset not in self._datasets:
-            self._datasets[dataset] = self._get_json(f"datasets/{urllib.parse.quote(dataset)}/")
+            self._datasets[dataset] = self._get_json(
+                f"datasets/{urllib.parse.quote(dataset)}/"
+            )
         return self._datasets[dataset]
 
     def search_datasets(
@@ -133,7 +137,9 @@ class DataGouv(Provider):
             page += 1
         df = pd.DataFrame(rows[:max_results], columns=DATASET_COLUMNS)
         if organization:
-            df = df[df["organization"].fillna("").str.contains(organization, regex=False)]
+            df = df[
+                df["organization"].fillna("").str.contains(organization, regex=False)
+            ]
         return df
 
     # ------------------------------------------------------------- search
@@ -181,7 +187,10 @@ class DataGouv(Provider):
         for r in ds.get("resources") or []:
             if title and title.lower() not in (r.get("title") or "").lower():
                 continue
-            if exclude_title and exclude_title.lower() in (r.get("title") or "").lower():
+            if (
+                exclude_title
+                and exclude_title.lower() in (r.get("title") or "").lower()
+            ):
                 continue
             if format and (r.get("format") or "").lower() != format.lower():
                 continue

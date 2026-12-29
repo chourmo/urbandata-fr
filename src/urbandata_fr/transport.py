@@ -198,7 +198,9 @@ class TransportDataGouv(Provider):
         if self._geo is None:
             regions = self._get_json("regions", base=GEO_API_URL)
             deps = self._get_json("departements", base=GEO_API_URL)
-            epcis = self._get_json("epcis", base=GEO_API_URL, fields="code,codesRegions")
+            epcis = self._get_json(
+                "epcis", base=GEO_API_URL, fields="code,codesRegions"
+            )
             self._geo = {
                 "regions": {r["code"]: r["nom"] for r in regions},
                 "departements": {d["code"]: d["codeRegion"] for d in deps},
@@ -407,7 +409,11 @@ class TransportDataGouv(Provider):
         """<dataset slug>_<resource id><suffix>, suffix from format or URL."""
         fmt = re.sub(r"[^\w-]+", "_", _norm(_value(row["format"]) or ""))
         url_suffix = Path(urllib.parse.urlparse(str(row["url"])).path).suffix
-        suffix = ARCHIVE_FORMATS.get(fmt) or url_suffix.lower() or (f".{fmt}" if fmt else ".bin")
+        suffix = (
+            ARCHIVE_FORMATS.get(fmt)
+            or url_suffix.lower()
+            or (f".{fmt}" if fmt else ".bin")
+        )
         name = _value(row["dataset_slug"]) or _value(row["dataset_id"]) or "dataset"
         slug = re.sub(r"[^\w-]+", "_", str(name))
         return f"{slug}_{row['resource_id']}{suffix}"

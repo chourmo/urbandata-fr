@@ -96,7 +96,10 @@ def index(monkeypatch):
         asked.append(query)
         start, count = int(query["startIndex"]), int(query["count"])
         return json.dumps(
-            {"numberMatched": len(features), "features": features[start : start + count]}
+            {
+                "numberMatched": len(features),
+                "features": features[start : start + count],
+            }
         ).encode()
 
     monkeypatch.setattr(LidarHD, "_get", fake_get)
@@ -245,7 +248,9 @@ def test_download_bad_answer(server, index, tmp_path, answer):
 
 def test_download_from_criteria(server, index, tmp_path):
     data, tiles = tiles_of(server, index)
-    paths = LidarHD().download(tmp_path, area=shapely.Point(892500, 6247500), layer="mns")
+    paths = LidarHD().download(
+        tmp_path, area=shapely.Point(892500, 6247500), layer="mns"
+    )
     assert [p.name for p in paths] == [stem(892, 6248) + ".tif"]
 
 

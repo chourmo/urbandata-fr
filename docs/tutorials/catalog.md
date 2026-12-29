@@ -39,7 +39,8 @@ via: https://www.data.gouv.fr/datasets/53698f4ca3a729239d2036df/
 download:
   provider: datagouv
   search: {dataset: 53698f4ca3a729239d2036df, title: caract}
-"""
+""",
+    encoding="utf-8",
 )
 ```
 
@@ -153,7 +154,8 @@ license: etalab-2.0
 derived_from: [Safety/Sources/baac_caract]
 partitioning:
   year: {column: an}
-"""
+""",
+    encoding="utf-8",
 )
 ```
 

@@ -68,7 +68,8 @@ def ign(monkeypatch):
         if path == "/capabilities":
             products = [["BDTOPO", "ADMIN-EXPRESS-COG"], ["RGEALTI"]][page - 1]
             body = "".join(
-                f"<entry><title>{p}</title><content>{p} desc</content></entry>" for p in products
+                f"<entry><title>{p}</title><content>{p} desc</content></entry>"
+                for p in products
             )
             return feed(body, page, 2)
         if path == "/resource/BDTOPO":
@@ -78,7 +79,9 @@ def ign(monkeypatch):
                 zones += '<gpf_dl:zone term="D013" label="D013 BdR"/>'
                 return feed(zones)
             return feed(
-                "".join(listing_entry(t) for t in titles[2 * (page - 1) : 2 * page]), page, 2
+                "".join(listing_entry(t) for t in titles[2 * (page - 1) : 2 * page]),
+                page,
+                2,
             )
         if path.startswith("/resource/BDTOPO/"):
             title = path.rsplit("/", 1)[1]
@@ -93,7 +96,11 @@ def ign(monkeypatch):
 
 
 def test_products_reads_all_pages(ign):
-    assert ign.products()["product"].tolist() == ["BDTOPO", "ADMIN-EXPRESS-COG", "RGEALTI"]
+    assert ign.products()["product"].tolist() == [
+        "BDTOPO",
+        "ADMIN-EXPRESS-COG",
+        "RGEALTI",
+    ]
 
 
 def test_zones(ign):
@@ -103,7 +110,12 @@ def test_zones(ign):
 def test_search(ign):
     df = ign.search("BDTOPO", zone="R93", format="GPKG")
     assert df["resource_id"].tolist() == TITLES
-    assert df["edition"].tolist() == ["2025-03-15", "2026-03-15", "2026-09-15", "2026-06-15"]
+    assert df["edition"].tolist() == [
+        "2025-03-15",
+        "2026-03-15",
+        "2026-09-15",
+        "2026-06-15",
+    ]
     assert df["size"].tolist() == [1000] * 4
     assert df["checksum"].iloc[0] == f"md5:{MD5}"
     assert df["url"].iloc[0].endswith(f"/{TITLES[0]}.7z")
@@ -132,7 +144,9 @@ def test_search_empty_has_columns(ign):
 
 
 def test_series():
-    assert _series(TITLES[0]) == _series(TITLES[1]) == "BDTOPO_TOUSTHEMES_GPKG_LAMB93_R93"
+    assert (
+        _series(TITLES[0]) == _series(TITLES[1]) == "BDTOPO_TOUSTHEMES_GPKG_LAMB93_R93"
+    )
 
 
 def make_archive(path, files: dict[str, bytes]) -> bytes:
@@ -178,10 +192,10 @@ def test_download_extracts_data_and_docs(archive, tmp_path):
     res, _ = archive
     out = tmp_path / "out"
     paths = Geoplateforme().download(out, resources=res)
-    names = sorted(str(p.relative_to(out)) for p in paths)
+    names = sorted(p.relative_to(out).as_posix() for p in paths)
     assert names == ["BDT_R93.gpkg", "_docs/IGNF_R93.xml", "_docs/LISEZ-MOI.pdf"]
     assert (out / "BDT_R93.gpkg").read_bytes() == b"g" * 5000
-    files = sorted(str(p.relative_to(out)) for p in out.rglob("*") if p.is_file())
+    files = sorted(p.relative_to(out).as_posix() for p in out.rglob("*") if p.is_file())
     assert files == names  # no archive, no temporary folder, no shapefile
     assert sorted(p.name for p in out.iterdir()) == ["BDT_R93.gpkg", "_docs"]
 
@@ -285,7 +299,10 @@ def test_check_checksum(tmp_path):
 def test_provider_filename():
     row = pd.Series({"resource_id": "r", "url": "https://x/a/b%20c.7z?x=1"})
     assert Provider._filename(row) == "b_c.7z"
-    assert Provider._filename(pd.Series({"resource_id": "r", "url": "https://x/"})) == "r.bin"
+    assert (
+        Provider._filename(pd.Series({"resource_id": "r", "url": "https://x/"}))
+        == "r.bin"
+    )
 
 
 def test_provider_search_is_abstract():

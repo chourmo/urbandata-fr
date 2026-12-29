@@ -73,33 +73,46 @@ def validate_download(config) -> list[str]:
         return problems
     cls = providers[name]
     tiles = name in TILE_PROVIDERS  # the area is given at each download
-    search, options = config.get("search", {} if tiles else None), config.get("options", {})
+    search, options = (
+        config.get("search", {} if tiles else None),
+        config.get("options", {}),
+    )
     if not isinstance(search, dict) or not (search or tiles):
         problems.append("'search' must be a mapping of search arguments")
     else:
         bad = set(search) - _parameters(cls.search)
         if bad:
-            problems.append(f"unknown search arguments of {name}: {', '.join(sorted(bad))}")
+            problems.append(
+                f"unknown search arguments of {name}: {', '.join(sorted(bad))}"
+            )
     if not isinstance(options, dict):
         problems.append("'options' must be a mapping of download arguments")
     else:
         bad = set(options) - (_parameters(cls.download_async) - _RESERVED)
         if bad:
-            problems.append(f"unknown download options of {name}: {', '.join(sorted(bad))}")
+            problems.append(
+                f"unknown download options of {name}: {', '.join(sorted(bad))}"
+            )
     return problems
 
 
 def _config(dataset) -> dict:
     config = (dataset.metadata() or {}).get("download")
     if not config:
-        raise ValueError(f"{dataset!r} has no download configuration in its metadata.yaml")
+        raise ValueError(
+            f"{dataset!r} has no download configuration in its metadata.yaml"
+        )
     problems = validate_download(config)
     if problems:
-        raise ValueError(f"Invalid download configuration of {dataset!r}: {'; '.join(problems)}")
+        raise ValueError(
+            f"Invalid download configuration of {dataset!r}: {'; '.join(problems)}"
+        )
     return config
 
 
-def pending(dataset, since: str | None = None, provider: Provider | None = None) -> pd.DataFrame:
+def pending(
+    dataset, since: str | None = None, provider: Provider | None = None
+) -> pd.DataFrame:
     """Files of the published editions that sync would download.
 
     Nothing for a cache of tiles (providers of ``TILE_PROVIDERS``). Else, the

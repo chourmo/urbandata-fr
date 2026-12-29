@@ -78,7 +78,9 @@ DATASETS = [
         "title": "Réseau STAR",
         "type": "public-transit",
         "legal_owners": [{"type": "aom", "siren": "243500139"}],
-        "covered_area": [{"type": "epci", "insee": "243500139", "nom": "Rennes Métropole"}],
+        "covered_area": [
+            {"type": "epci", "insee": "243500139", "nom": "Rennes Métropole"}
+        ],
         "resources": [
             resource(11, "GTFS", "STAR GTFS"),
             resource(12, "gtfs-rt", "STAR temps réel"),
@@ -109,7 +111,9 @@ DATASETS = [
         "title": "ZOU",
         "type": "public-transit",
         "legal_owners": [],
-        "covered_area": [{"type": "departement", "insee": "13", "nom": "Bouches-du-Rhône"}],
+        "covered_area": [
+            {"type": "departement", "insee": "13", "nom": "Bouches-du-Rhône"}
+        ],
         "resources": [resource(41, "GTFS", "ZOU")],
     },
     {  # national dataset
@@ -127,7 +131,9 @@ DATASETS = [
         "title": "Vélos Rennes",
         "type": "bike-data",
         "legal_owners": [{"type": "aom", "siren": "243500139"}],
-        "covered_area": [{"type": "epci", "insee": "243500139", "nom": "Rennes Métropole"}],
+        "covered_area": [
+            {"type": "epci", "insee": "243500139", "nom": "Rennes Métropole"}
+        ],
         "resources": [resource(61, "gbfs", "Vélos GBFS")],
     },
 ]
@@ -337,7 +343,9 @@ def test_download(server, tmp_path):
 
 def test_download_failures_do_not_stop_batch(server, tmp_path):
     out = tmp_path / "out"
-    res = resources(f"{server}/ok.zip", f"{server}/missing.zip", "http://127.0.0.1:1/x.zip")
+    res = resources(
+        f"{server}/ok.zip", f"{server}/missing.zip", "http://127.0.0.1:1/x.zip"
+    )
     paths = TransportDataGouv(timeout=5).download(out, resources=res)
     assert [p.name for p in paths] == ["ds_0.zip"]
     assert sorted(p.name for p in out.iterdir()) == ["ds_0.zip"]  # no .part left
@@ -372,7 +380,9 @@ def test_download_resources_and_criteria(tmp_path):
 
 def test_download_inside_running_loop(server, tmp_path):
     async def main():  # as in Jupyter: a loop is already running
-        return TransportDataGouv().download(tmp_path, resources=resources(f"{server}/ok.zip"))
+        return TransportDataGouv().download(
+            tmp_path, resources=resources(f"{server}/ok.zip")
+        )
 
     assert len(asyncio.run(main())) == 1
 
@@ -392,14 +402,20 @@ def test_search_departement_without_aom(api):
 
 
 def test_aoms_in_departement(api):
-    assert list(api.aoms_in_departement(["35", "22"])["siren"]) == ["243500139", "233500016"]
+    assert list(api.aoms_in_departement(["35", "22"])["siren"]) == [
+        "243500139",
+        "233500016",
+    ]
 
 
 def test_search_latest(api):
     older = resource(14, "GTFS", "STAR GTFS ancien", updated="2026-10-01")
     newer = resource(15, "GTFS", "STAR GTFS futur", updated="2026-12-01")
     undated = resource(16, "GTFS", "STAR GTFS sans date", updated=None)
-    star = {**DATASETS[0], "resources": [older, *DATASETS[0]["resources"], newer, undated]}
+    star = {
+        **DATASETS[0],
+        "resources": [older, *DATASETS[0]["resources"], newer, undated],
+    }
     api._datasets = [star, *DATASETS[1:]]
     assert ids(api.search(aom="Rennes")) == [11, 14, 15, 16]
     # one GTFS per dataset: the most recent one
@@ -515,7 +531,9 @@ def test_cli_type_filters_datasets(api, capsys):
         cli.main(["--type", "bike-data", "--realtime", "--dry-run"])
     assert e.value.code == 0
     lines = capsys.readouterr().out.splitlines()
-    assert lines == ["Vélos Rennes | main | gbfs | 2026-11-01 | https://example.org/61.zip"]
+    assert lines == [
+        "Vélos Rennes | main | gbfs | 2026-11-01 | https://example.org/61.zip"
+    ]
 
 
 def test_cli_all_types(api, capsys):
@@ -551,7 +569,9 @@ def test_cli_download(api, server, tmp_path, monkeypatch):
         **DATASETS[0],
         "resources": [resource(11, "GTFS", "STAR GTFS", url=f"{server}/ok.zip")],
     }
-    monkeypatch.setattr(TransportDataGouv, "datasets", lambda self, refresh=False: [star])
+    monkeypatch.setattr(
+        TransportDataGouv, "datasets", lambda self, refresh=False: [star]
+    )
     out = tmp_path / "out"
     with pytest.raises(SystemExit) as e:
         cli.main(["--aom", "Rennes", "--output-dir", str(out)])

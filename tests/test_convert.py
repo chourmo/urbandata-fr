@@ -108,7 +108,11 @@ def test_convert_csv(tmp_path):
     ]  # fmt: skip
     assert table["code"].to_pylist() == ["01004", "13055", "2A004"]
     assert table["n"].to_pylist() == [1, -2, None]
-    assert table["day"].to_pylist() == [dt.date(2024, 1, 31), dt.date(2024, 2, 29), None]
+    assert table["day"].to_pylist() == [
+        dt.date(2024, 1, 31),
+        dt.date(2024, 2, 29),
+        None,
+    ]
     assert table["at_tz"][0].as_py() == dt.datetime(2024, 8, 31, 22, 20, tzinfo=dt.UTC)
     assert table["label"].to_pylist() == ["OUI", "NON", None]
     assert table["empty"].to_pylist() == [None, None, None]
@@ -176,7 +180,9 @@ def test_row_groups(tmp_path, monkeypatch):
 
 def test_types_imposed(tmp_path):
     source = write(tmp_path / "a.csv", "code;n\n13055;1\n13001;2\n")
-    dest = convert(source, tmp_path / "a.parquet", types={"code": "string", "n": pa.int32()})
+    dest = convert(
+        source, tmp_path / "a.parquet", types={"code": "string", "n": pa.int32()}
+    )
     table = pq.read_table(dest)
     assert table.schema.types == [pa.string(), pa.int32()]
     assert ph.read_provenance(dest)["parameters"]["types"] == {
@@ -187,7 +193,9 @@ def test_types_imposed(tmp_path):
         convert(source, tmp_path / "b.parquet", types={"other": "string"})
     with pytest.raises(ValueError, match="Column 'code'"):
         convert(
-            write(tmp_path / "c.csv", "code\nx\n"), tmp_path / "c.parquet", types={"code": "int32"}
+            write(tmp_path / "c.csv", "code\nx\n"),
+            tmp_path / "c.parquet",
+            types={"code": "int32"},
         )
     assert not (tmp_path / "c.parquet").exists()
     assert not list(tmp_path.glob("_*"))
@@ -197,7 +205,9 @@ def test_types_imposed(tmp_path):
 
 
 def test_zip_member(tmp_path):
-    archive = zip_files(tmp_path / "a.zip", {"dir/data.csv": "a;b\n1;2\n", "dir/readme.pdf": "x"})
+    archive = zip_files(
+        tmp_path / "a.zip", {"dir/data.csv": "a;b\n1;2\n", "dir/readme.pdf": "x"}
+    )
     dest = convert(archive, tmp_path / "a.parquet", edition="2019")
     assert pq.read_table(dest).to_pylist() == [{"a": 1, "b": 2}]
     provenance = ph.read_provenance(dest)
@@ -276,4 +286,6 @@ def test_geojson(tmp_path, frame):
     dest = convert(tmp_path / "points.geojson", tmp_path / "points.parquet")
     check_geoparquet(dest, expected_crs="4326")
     with pytest.raises(ValueError, match="CSV files only"):
-        convert(tmp_path / "points.geojson", tmp_path / "x.parquet", types={"n": "int8"})
+        convert(
+            tmp_path / "points.geojson", tmp_path / "x.parquet", types={"n": "int8"}
+        )

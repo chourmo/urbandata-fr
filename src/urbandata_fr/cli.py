@@ -32,7 +32,9 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         help='Dataset type (default: public-transit; "all" for every type).',
     )
     select.add_argument("--format", help="Resource format, e.g. GTFS, NeTEx, GeoJSON.")
-    select.add_argument("--resource-type", help="Resource type, e.g. main, documentation.")
+    select.add_argument(
+        "--resource-type", help="Resource type, e.g. main, documentation."
+    )
     select.add_argument("--dataset", help="Dataset id, slug or text in its title.")
     select.add_argument("--title", help="Text in the resource title.")
     select.add_argument(
@@ -50,7 +52,9 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         action="store_true",
         help="Keep resources flagged as unavailable.",
     )
-    select.add_argument("--max-files", type=int, help="Download at most this many files.")
+    select.add_argument(
+        "--max-files", type=int, help="Download at most this many files."
+    )
 
     out = parser.add_argument_group("download")
     out.add_argument(
@@ -63,10 +67,16 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         "--overwrite", action="store_true", help="Download again files already present."
     )
     out.add_argument(
-        "--concurrency", type=int, default=5, help="Simultaneous downloads (default: 5)."
+        "--concurrency",
+        type=int,
+        default=5,
+        help="Simultaneous downloads (default: 5).",
     )
     out.add_argument(
-        "--timeout", type=float, default=60, help="Network timeout in seconds (default: 60)."
+        "--timeout",
+        type=float,
+        default=60,
+        help="Network timeout in seconds (default: 60).",
     )
     out.add_argument("--token", help="API token, optional.")
     out.add_argument(
@@ -79,9 +89,15 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         action="store_true",
         help="List dataset types, resource types and formats, then exit.",
     )
-    lists.add_argument("--list-aoms", action="store_true", help="List the AOMs, then exit.")
-    lists.add_argument("--list-types", action="store_true", help="List dataset types, then exit.")
-    lists.add_argument("--list-formats", action="store_true", help="List formats, then exit.")
+    lists.add_argument(
+        "--list-aoms", action="store_true", help="List the AOMs, then exit."
+    )
+    lists.add_argument(
+        "--list-types", action="store_true", help="List dataset types, then exit."
+    )
+    lists.add_argument(
+        "--list-formats", action="store_true", help="List formats, then exit."
+    )
 
     parser.add_argument(
         "--log-level",

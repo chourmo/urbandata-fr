@@ -1,17 +1,17 @@
 [project]
 description = "Search and download French open data on urban mobility"
 name = "urbandata-fr"
-requires-python = ">=3.10"
+requires-python = ">=3.12"
 version = "0.7.1"
 # Keep in sync with [tool.pixi.dependencies] and
 # [tool.pixi.package.run-dependencies].
 dependencies = [
-    "pandas>=3.1.2,<4",
+    "pandas>=3.0.5,<4",
     "py7zr>=1.1.4,<2",
     "pyarrow>=24.0.0,<27",
-    "geopandas>=1.0,<2",
-    "pyogrio>=0.10,<0.14",
-    "shapely>=2.0,<3",
+    "geopandas>=1.1.4,<2",
+    "pyogrio>=0.12,<0.14",
+    "shapely>=2.1.2,<3",
     "tifffile>=2024.8.30",
 ]
 
@@ -44,13 +44,14 @@ backend = { name = "pixi-build-python", version = "0.*" }
 hatchling = "==1.26.3"
 
 [tool.pixi.package.run-dependencies]
-pandas = ">=2.2"
+python = ">=3.12"
+pandas = ">=3.0.5,<4"
 py7zr = ">=1.1.4,<2"
 pyarrow = ">=24.0.0,<27"
-geopandas = ">=1.0,<2"
-pyogrio = ">=0.10,<0.14"
-provenancehelpers = ">=0.1.0,<0.3"
-shapely = ">=2.0,<3"
+geopandas = ">=1.1.4,<2"
+pyogrio = ">=0.12,<0.14"
+provenancehelpers = ">=0.2.0,<0.3"
+shapely = ">=2.1.2,<3"
 tifffile = ">=2024.8.30"
 
 [tool.pixi.dependencies]
@@ -77,8 +78,28 @@ myst-parser = ">=5.2.0,<6"
 [tool.pixi.feature.docs.tasks]
 docs = "sphinx-build -W --keep-going -b html docs docs/_build/html"
 
+# the oldest supported versions, tested by the CI: the lower bounds of the
+# run-dependencies
+[tool.pixi.feature.oldest.dependencies]
+python = "3.12.*"
+pandas = "3.0.5.*"
+py7zr = "1.1.4.*"
+pyarrow = "24.0.0.*"
+geopandas = "1.1.4.*"
+pyogrio = "0.12.*"
+provenancehelpers = { version = "0.2.0.*", channel = "https://prefix.dev/urbandev" }
+shapely = "2.1.2.*"
+tifffile = "2024.8.30.*"
+pytest = ">=9.2.0,<10"
+# tutorials and their tests only
+cataloghelpers = "1.0.0.*"
+
+[tool.pixi.feature.oldest.pypi-dependencies]
+urbandata-fr = { path = ".", editable = true }
+
 [tool.pixi.environments]
 docs = ["docs"]
+oldest = { features = ["oldest"], no-default-feature = true }
 
 [tool.pixi.tasks]
 test = "pytest"
@@ -93,13 +114,9 @@ addopts = "-m 'not network'"
 markers = ["network: calls the real APIs (transport.data.gouv.fr, geo.api.gouv.fr, Géoplateforme, data.gouv.fr)"]
 
 [tool.ruff]
-line-length = 100
+line-length = 88
 target-version = "py312"
 
 [tool.ruff.lint]
-select = [
-  "E", # pycodestyle
-  "F", # pyflakes
-  "I", # isort
-  "B", # flake8-bugbear
-]
+# pycodestyle, pyflakes, import sorting, bugbear, pyupgrade
+select = ["E", "W", "F", "I", "B", "UP"]

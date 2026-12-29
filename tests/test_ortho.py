@@ -28,7 +28,9 @@ def mosaic(monkeypatch):
 
     def fake_get(self, url):
         assert "GRAPHE-MOSAIQUAGE" in url
-        return json.dumps({"numberMatched": len(features), "features": features}).encode()
+        return json.dumps(
+            {"numberMatched": len(features), "features": features}
+        ).encode()
 
     monkeypatch.setattr(BDOrtho, "_get", fake_get)
     return features
@@ -67,9 +69,9 @@ def test_search_areas(mosaic):
         "0893_6249",
     ]
     assert "ORTHOPHOTOS.IRC" in tiles["url"].iloc[0]
-    assert ortho.search(shapely.Point(892500, 6247500))["resource_id"].str[8:17].tolist() == [
-        "0892_6248"
-    ]
+    assert ortho.search(shapely.Point(892500, 6247500))["resource_id"].str[
+        8:17
+    ].tolist() == ["0892_6248"]
     with pytest.raises(ValueError, match="layer"):
         ortho.search((0, 0, 1, 1), layer="nir")
 

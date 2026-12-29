@@ -114,8 +114,14 @@ def test_search_criteria(dg):
     assert dg.search("baac", edition="2024")["resource_id"].tolist() == ["r3", "r4"]
     assert dg.search("baac", type=None, format="PDF")["resource_id"].tolist() == ["r6"]
     assert dg.search("baac", format="zip").empty
-    assert dg.search("baac", exclude_title="USAGERS")["resource_id"].tolist() == ["r2", "r4", "r5"]
-    assert dg.search("baac", title="2025", exclude_title="caract")["resource_id"].tolist() == ["r1"]
+    assert dg.search("baac", exclude_title="USAGERS")["resource_id"].tolist() == [
+        "r2",
+        "r4",
+        "r5",
+    ]
+    assert dg.search("baac", title="2025", exclude_title="caract")[
+        "resource_id"
+    ].tolist() == ["r1"]
 
 
 def test_search_latest(dg):
@@ -131,7 +137,9 @@ def test_dataset_is_cached(dg):
 def test_search_datasets(dg):
     df = dg.search_datasets("accidents")
     assert df["slug"].tolist() == ["baac", "rennes"] and df["resources"].iloc[0] == 6
-    assert dg.search_datasets("accidents", organization="intérieur")["slug"].tolist() == ["baac"]
+    assert dg.search_datasets("accidents", organization="intérieur")[
+        "slug"
+    ].tolist() == ["baac"]
     assert len(dg.search_datasets("accidents", max_results=1)) == 1
 
 
@@ -174,7 +182,7 @@ def rows(server, files: dict[str, bytes], editions):
 def test_download_by_edition(server, tmp_path):
     df = rows(server, {"a_2024.csv": b"a", "a_2025.csv": b"bb"}, ["2024", "2025"])
     paths = DataGouv().download(tmp_path, resources=df, by_edition=True)
-    assert sorted(str(p.relative_to(tmp_path)) for p in paths) == [
+    assert sorted(p.relative_to(tmp_path).as_posix() for p in paths) == [
         "2024/a_2024.csv",
         "2025/a_2025.csv",
     ]
