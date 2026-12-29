@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.7.0 (2026-12-29)
 
 - `LidarHD`: searches the LiDAR HD elevation tiles (surface, ground, height) of
   an area, and downloads them as GeoTIFF files with internal tiles and zlib
