@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- `LidarHD`: searches the LiDAR HD elevation tiles (surface, ground, height) of
+  an area, and downloads them as GeoTIFF files with internal tiles and zlib
+  compression, which rasterhelpers can read.
+- `BDOrtho`: the same for the orthophoto at 20 cm, in colors or infrared, from
+  the image service of the Géoplateforme.
+- New dependencies: tifffile, and shapely (already installed with geopandas).
+
 ## 0.6.2 (2026-12-23)
 
 - Documentation site (Sphinx, published on GitHub Pages:
