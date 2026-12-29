@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.7.1 (2026-12-29)
 
 - `sync` accepts the download configuration of a cache of tiles (`provider:
   lidarhd` or `bdortho`) and leaves the dataset as it is, instead of raising an
