@@ -18,6 +18,14 @@ rows of a search.
    :members:
    :inherited-members:
 
+.. autoclass:: LidarHD
+   :members:
+   :inherited-members:
+
+.. autoclass:: BDOrtho
+   :members:
+   :inherited-members:
+
 .. autoclass:: TransportDataGouv
    :members:
    :inherited-members:

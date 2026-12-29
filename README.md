@@ -8,6 +8,10 @@ analysis, and to convert it to Parquet:
 - the [download service of the Géoplateforme](https://data.geopf.fr/telechargement/capabilities)
   of the IGN: BD TOPO, ADMIN EXPRESS and the other downloadable products
   (class `Geoplateforme`);
+- the LiDAR HD elevation models of the IGN, by area: surface, ground and height
+  (class `LidarHD`);
+- the orthophoto of the IGN at 20 cm, by area, in colors or infrared
+  (class `BDOrtho`);
 - the datasets of [data.gouv.fr](https://www.data.gouv.fr): BAAC (road
   accidents), carpooling proof register… (class `DataGouv`).
 
@@ -148,6 +152,60 @@ entry without its version number or date).
 The structure of the archives depends on the zone: the BD TOPO of a region
 holds a single GeoPackage, that of a territory such as Saint-Pierre-et-Miquelon
 one GeoPackage per layer.
+
+## LiDAR HD elevation models
+
+```python
+import shapely
+from urbandata_fr import LidarHD
+
+lidar = LidarHD()
+area = shapely.box(892000, 6247000, 894000, 6248000)   # Lambert 93, or a GeoDataFrame
+tiles = lidar.search(area, layer="mnt")                # one row per tile of 1 km
+paths = lidar.download("lidar/mnt", resources=tiles)
+```
+
+Three layers, in tiles of 1 km with pixels of 50 cm, in Lambert 93
+(EPSG:2154): `mns` (surface, with buildings and trees), `mnt` (ground) and
+`mnh` (height above the ground). The tiles and their acquisition dates come
+from the index of the Géoplateforme (WFS); each tile is one request of its
+image service. The coverage of the LiDAR HD is not complete: `search` warns
+when parts of the area have no tile.
+
+`download` writes each tile as a GeoTIFF with internal tiles and zlib
+compression, with the EPSG code of the projection, without changing the
+pixels, so that [rasterhelpers](https://github.com/chourmo/rasterhelpers) can
+read a folder as one raster: `RasterSeries.from_folder("lidar/mnt")`. Keep one
+folder per layer. A tile already there is not downloaded again. A tile of the
+ground or surface in a city takes about 14 MB.
+
+## Orthophoto (20 cm)
+
+```python
+import shapely
+from urbandata_fr import BDOrtho
+
+ortho = BDOrtho()
+area = shapely.box(892000, 6247000, 894000, 6248000)   # Lambert 93, or a GeoDataFrame
+tiles = ortho.search(area)                             # or layer="irc"
+paths = ortho.download("ortho/rgb", resources=tiles)
+```
+
+Tiles of 1 km (5000 x 5000 pixels) in Lambert 93, `rgb` (colors) or `irc`
+(infrared, red, green), with the date of the flight in the column `edition`.
+A tile takes about 40 MB. As for the LiDAR HD, keep one folder per layer; a
+tile already there is not downloaded again, also after a new flight (use
+`overwrite=True`). Read a folder with rasterhelpers:
+`RasterSeries.from_folder("ortho/rgb", bands=["red", "green", "blue"])`.
+
+The image service gives the most recent orthophoto, computed from tiles stored
+in Web Mercator and compressed in JPEG: slightly less sharp than the original
+BD ORTHO. The original files, by departement (JPEG 2000, about 25 GB for the
+colors of the Bouches-du-Rhône), can be downloaded with `Geoplateforme`
+(product `BDORTHO`).
+
+White pixels (255, 255, 255), which fill the places without photo, are
+declared as no data: a saturated white roof is then missing too.
 
 ## Datasets of data.gouv.fr
 
