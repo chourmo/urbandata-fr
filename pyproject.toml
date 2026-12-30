@@ -13,6 +13,7 @@ dependencies = [
     "pyogrio>=0.12,<0.14",
     "shapely>=2.1.2,<3",
     "tifffile>=2024.8.30",
+    "osmium>=4.3.0,<5",
 ]
 
 [project.scripts]
@@ -53,6 +54,8 @@ pyogrio = ">=0.12,<0.14"
 provenancehelpers = ">=0.2.0,<0.3"
 shapely = ">=2.1.2,<3"
 tifffile = ">=2024.8.30"
+# named osmium on PyPI
+pyosmium = ">=4.3.0,<5"
 
 [tool.pixi.dependencies]
 pre-commit = ">=4.7.0,<5"
@@ -67,6 +70,7 @@ pyogrio = ">=0.13.0,<0.14"
 provenancehelpers = ">=0.2.0,<0.3"
 shapely = ">=2.1.2,<3"
 tifffile = ">=2026.9.15"
+pyosmium = ">=4.4.0,<5"
 # tutorials (docs/tutorials/catalog.md) and their tests only
 cataloghelpers = ">=1.0.0,<2"
 
@@ -90,6 +94,7 @@ pyogrio = "0.12.*"
 provenancehelpers = { version = "0.2.0.*", channel = "https://prefix.dev/urbandev" }
 shapely = "2.1.2.*"
 tifffile = "2024.8.30.*"
+pyosmium = "4.3.0.*"
 pytest = ">=9.2.0,<10"
 # tutorials and their tests only
 cataloghelpers = "1.0.0.*"
@@ -111,7 +116,7 @@ pre-commit-install = "pre-commit install"
 pythonpath = ["src"]
 testpaths = ["tests"]
 addopts = "-m 'not network'"
-markers = ["network: calls the real APIs (transport.data.gouv.fr, geo.api.gouv.fr, Géoplateforme, data.gouv.fr)"]
+markers = ["network: calls the real APIs (transport.data.gouv.fr, geo.api.gouv.fr, Géoplateforme, data.gouv.fr, Geofabrik, DiDo)"]
 
 [tool.ruff]
 line-length = 88

@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- `OpenStreetMap`: searches and downloads the extracts of OpenStreetMap published
+  by Geofabrik, by region and date; with `tags`, keeps only the objects asked, as
+  GeoParquet. `read_osm` and `convert_osm` read any PBF file by tags.
+- `DiDo`: searches and downloads the statistics of the SDES (fleet and
+  registrations of vehicles, warehouses...), by edition, with an optional
+  conversion to Parquet; the number of rows is checked after each download.
+- Both can be used by `sync` (`provider: openstreetmap` or `dido`).
+- New dependency: osmium (pyosmium on conda-forge).
 - Lower bounds which can be installed together, tested by the CI: Python 3.12
   (3.10 was announced but pandas did not install), pandas 3.0.5, geopandas
   1.1.4, pyogrio 0.12, shapely 2.1.2, provenancehelpers 0.2.0.

@@ -4,7 +4,7 @@ The configuration is the ``download`` key of the ``metadata.yaml`` of a
 Sources dataset of cataloghelpers::
 
     download:
-      provider: geoplateforme          # geoplateforme or datagouv
+      provider: geoplateforme          # or datagouv, openstreetmap, dido
       search: {product: BDTOPO, zone: R93, format: GPKG, title: TOUSTHEMES}
       options: {extract: true}         # optional, arguments of download
 
@@ -25,14 +25,18 @@ from pathlib import Path
 import pandas as pd
 
 from .datagouv import DataGouv
+from .dido import DiDo
 from .geoplateforme import Geoplateforme
 from .lidar import LidarHD
 from .ortho import BDOrtho
+from .osm import OpenStreetMap
 from .provider import EDITION, Provider, log
 
 PROVIDERS: dict[str, type[Provider]] = {
     "geoplateforme": Geoplateforme,
     "datagouv": DataGouv,
+    "openstreetmap": OpenStreetMap,
+    "dido": DiDo,
 }
 """Providers usable in a download configuration, by name."""
 

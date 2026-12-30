@@ -179,6 +179,7 @@ environments:
       - conda: https://prefix.dev/conda-forge/linux-64/pybcj-1.0.8-py314h89acca1_2.conda
       - conda: https://prefix.dev/conda-forge/linux-64/pycryptodomex-3.24.2-py314hfe1a184_0.conda
       - conda: https://prefix.dev/conda-forge/linux-64/pyogrio-0.13.0-py314h276eb8b_1.conda
+      - conda: https://prefix.dev/conda-forge/linux-64/pyosmium-4.4.0-py314h878d25f_0.conda
       - conda: https://prefix.dev/conda-forge/linux-64/pyppmd-1.3.3-py314hc75f4c6_0.conda
       - conda: https://prefix.dev/conda-forge/linux-64/pyproj-3.8.0-py314h08533f4_3.conda
       - conda: https://prefix.dev/conda-forge/linux-64/python-3.14.11-heae1dce_100_cp314.conda
@@ -484,6 +485,7 @@ environments:
       - conda: https://prefix.dev/conda-forge/osx-64/pybcj-1.0.8-py314hca6f81c_2.conda
       - conda: https://prefix.dev/conda-forge/osx-64/pycryptodomex-3.24.2-py314hb344954_0.conda
       - conda: https://prefix.dev/conda-forge/osx-64/pyogrio-0.13.0-py314ha71035a_1.conda
+      - conda: https://prefix.dev/conda-forge/osx-64/pyosmium-4.4.0-py314hb64b1d6_0.conda
       - conda: https://prefix.dev/conda-forge/osx-64/pyppmd-1.3.3-py314hc8b2110_0.conda
       - conda: https://prefix.dev/conda-forge/osx-64/pyproj-3.8.0-py314hf8a09ee_3.conda
       - conda: https://prefix.dev/conda-forge/osx-64/python-3.14.11-h05a6434_100_cp314.conda
@@ -716,6 +718,7 @@ environments:
       - conda: https://prefix.dev/conda-forge/osx-arm64/pybcj-1.0.8-py314hcd3153d_1.conda
       - conda: https://prefix.dev/conda-forge/osx-arm64/pycryptodomex-3.24.2-py314hf079d06_0.conda
       - conda: https://prefix.dev/conda-forge/osx-arm64/pyogrio-0.13.0-py314h2029452_1.conda
+      - conda: https://prefix.dev/conda-forge/osx-arm64/pyosmium-4.4.0-py314h17d90bf_0.conda
       - conda: https://prefix.dev/conda-forge/osx-arm64/pyppmd-1.3.3-py314hd6e8f1f_0.conda
       - conda: https://prefix.dev/conda-forge/osx-arm64/pyproj-3.8.0-py314h2eba446_3.conda
       - conda: https://prefix.dev/conda-forge/osx-arm64/python-3.14.11-h44ed58d_100_cp314.conda
@@ -938,6 +941,7 @@ environments:
       - conda: https://prefix.dev/conda-forge/win-64/pybcj-1.0.8-py314h911b786_2.conda
       - conda: https://prefix.dev/conda-forge/win-64/pycryptodomex-3.24.2-py314hccb96ef_0.conda
       - conda: https://prefix.dev/conda-forge/win-64/pyogrio-0.13.0-py314he172734_1.conda
+      - conda: https://prefix.dev/conda-forge/win-64/pyosmium-4.4.0-py314h2b9d971_0.conda
       - conda: https://prefix.dev/conda-forge/win-64/pyppmd-1.3.3-py314h02f525e_0.conda
       - conda: https://prefix.dev/conda-forge/win-64/pyproj-3.8.0-py314h2e85bdc_3.conda
       - conda: https://prefix.dev/conda-forge/win-64/python-3.14.11-h13615cc_100_cp314.conda
@@ -1124,6 +1128,7 @@ environments:
       - conda: https://prefix.dev/conda-forge/linux-64/pybcj-1.0.8-py314h89acca1_2.conda
       - conda: https://prefix.dev/conda-forge/linux-64/pycryptodomex-3.24.2-py314hfe1a184_0.conda
       - conda: https://prefix.dev/conda-forge/linux-64/pyogrio-0.13.0-py314h276eb8b_1.conda
+      - conda: https://prefix.dev/conda-forge/linux-64/pyosmium-4.4.0-py314h878d25f_0.conda
       - conda: https://prefix.dev/conda-forge/linux-64/pyppmd-1.3.3-py314hc75f4c6_0.conda
       - conda: https://prefix.dev/conda-forge/linux-64/pyproj-3.8.0-py314h08533f4_3.conda
       - conda: https://prefix.dev/conda-forge/linux-64/python-3.14.11-heae1dce_100_cp314.conda
@@ -1473,6 +1478,7 @@ environments:
       - conda: https://prefix.dev/conda-forge/osx-64/pybcj-1.0.8-py314hca6f81c_2.conda
       - conda: https://prefix.dev/conda-forge/osx-64/pycryptodomex-3.24.2-py314hb344954_0.conda
       - conda: https://prefix.dev/conda-forge/osx-64/pyogrio-0.13.0-py314ha71035a_1.conda
+      - conda: https://prefix.dev/conda-forge/osx-64/pyosmium-4.4.0-py314hb64b1d6_0.conda
       - conda: https://prefix.dev/conda-forge/osx-64/pyppmd-1.3.3-py314hc8b2110_0.conda
       - conda: https://prefix.dev/conda-forge/osx-64/pyproj-3.8.0-py314hf8a09ee_3.conda
       - conda: https://prefix.dev/conda-forge/osx-64/python-3.14.11-h05a6434_100_cp314.conda
@@ -1727,6 +1733,7 @@ environments:
       - conda: https://prefix.dev/conda-forge/osx-arm64/pybcj-1.0.8-py314hcd3153d_1.conda
       - conda: https://prefix.dev/conda-forge/osx-arm64/pycryptodomex-3.24.2-py314hf079d06_0.conda
       - conda: https://prefix.dev/conda-forge/osx-arm64/pyogrio-0.13.0-py314h2029452_1.conda
+      - conda: https://prefix.dev/conda-forge/osx-arm64/pyosmium-4.4.0-py314h17d90bf_0.conda
       - conda: https://prefix.dev/conda-forge/osx-arm64/pyppmd-1.3.3-py314hd6e8f1f_0.conda
       - conda: https://prefix.dev/conda-forge/osx-arm64/pyproj-3.8.0-py314h2eba446_3.conda
       - conda: https://prefix.dev/conda-forge/osx-arm64/python-3.14.11-h44ed58d_100_cp314.conda
@@ -1971,6 +1978,7 @@ environments:
       - conda: https://prefix.dev/conda-forge/win-64/pybcj-1.0.8-py314h911b786_2.conda
       - conda: https://prefix.dev/conda-forge/win-64/pycryptodomex-3.24.2-py314hccb96ef_0.conda
       - conda: https://prefix.dev/conda-forge/win-64/pyogrio-0.13.0-py314he172734_1.conda
+      - conda: https://prefix.dev/conda-forge/win-64/pyosmium-4.4.0-py314h2b9d971_0.conda
       - conda: https://prefix.dev/conda-forge/win-64/pyppmd-1.3.3-py314h02f525e_0.conda
       - conda: https://prefix.dev/conda-forge/win-64/pyproj-3.8.0-py314h2e85bdc_3.conda
       - conda: https://prefix.dev/conda-forge/win-64/python-3.14.11-h13615cc_100_cp314.conda
@@ -2170,6 +2178,7 @@ environments:
       - conda: https://prefix.dev/conda-forge/linux-64/pybcj-1.0.8-py312h5cc1888_2.conda
       - conda: https://prefix.dev/conda-forge/linux-64/pycryptodomex-3.24.2-py312h1b36aeb_0.conda
       - conda: https://prefix.dev/conda-forge/linux-64/pyogrio-0.12.1-py312hdb6ebaa_2.conda
+      - conda: https://prefix.dev/conda-forge/linux-64/pyosmium-4.3.0-py312hb5eef74_2.conda
       - conda: https://prefix.dev/conda-forge/linux-64/pyppmd-1.3.3-py312ha6a3dbb_0.conda
       - conda: https://prefix.dev/conda-forge/linux-64/pyproj-3.8.0-py312h70537c2_3.conda
       - conda: https://prefix.dev/conda-forge/linux-64/python-3.12.16-h5f976f7_0_cpython.conda
@@ -2462,6 +2471,7 @@ environments:
       - conda: https://prefix.dev/conda-forge/osx-64/pybcj-1.0.8-py312h6ea13a3_2.conda
       - conda: https://prefix.dev/conda-forge/osx-64/pycryptodomex-3.24.2-py312ha4286a6_0.conda
       - conda: https://prefix.dev/conda-forge/osx-64/pyogrio-0.12.1-py312h52cd9ce_2.conda
+      - conda: https://prefix.dev/conda-forge/osx-64/pyosmium-4.3.0-py312h5d4f223_2.conda
       - conda: https://prefix.dev/conda-forge/osx-64/pyppmd-1.3.3-py312h6c38d84_0.conda
       - conda: https://prefix.dev/conda-forge/osx-64/pyproj-3.8.0-py312h99164a3_3.conda
       - conda: https://prefix.dev/conda-forge/osx-64/python-3.12.16-h6907cb8_0_cpython.conda
@@ -2693,6 +2703,7 @@ environments:
       - conda: https://prefix.dev/conda-forge/osx-arm64/pybcj-1.0.8-py312ha053593_2.conda
       - conda: https://prefix.dev/conda-forge/osx-arm64/pycryptodomex-3.24.2-py312h84c5ebe_0.conda
       - conda: https://prefix.dev/conda-forge/osx-arm64/pyogrio-0.12.1-py312hd1c4548_2.conda
+      - conda: https://prefix.dev/conda-forge/osx-arm64/pyosmium-4.3.0-py312hc975aae_2.conda
       - conda: https://prefix.dev/conda-forge/osx-arm64/pyppmd-1.3.3-py312h1a0056e_0.conda
       - conda: https://prefix.dev/conda-forge/osx-arm64/pyproj-3.8.0-py312hddb7eda_3.conda
       - conda: https://prefix.dev/conda-forge/osx-arm64/python-3.12.16-hd05a0c4_0_cpython.conda
@@ -2915,6 +2926,7 @@ environments:
       - conda: https://prefix.dev/conda-forge/win-64/pybcj-1.0.8-py312hcd56023_2.conda
       - conda: https://prefix.dev/conda-forge/win-64/pycryptodomex-3.24.2-py312hf7cb1f0_0.conda
       - conda: https://prefix.dev/conda-forge/win-64/pyogrio-0.12.1-py312h0e78342_2.conda
+      - conda: https://prefix.dev/conda-forge/win-64/pyosmium-4.3.0-py312h3e3ada1_2.conda
       - conda: https://prefix.dev/conda-forge/win-64/pyppmd-1.3.3-py312h0827de7_0.conda
       - conda: https://prefix.dev/conda-forge/win-64/pyproj-3.8.0-py312h5a521b9_3.conda
       - conda: https://prefix.dev/conda-forge/win-64/python-3.12.16-hb12b558_0_cpython.conda
@@ -7220,6 +7232,48 @@ packages:
   run_exports: {}
   size: 714983
   timestamp: 1791384686334
+- conda: https://prefix.dev/conda-forge/linux-64/pyosmium-4.3.0-py312hb5eef74_2.conda
+  sha256: 1c5849999656d72ee61c343ed5df7f1888747ce9911078cae21d90b869c75164
+  md5: 3c16f53df50ed3585947ea9d1df55764
+  depends:
+  - python
+  - requests
+  - __glibc >=2.17,<3.0.a0
+  - libstdcxx >=14
+  - libgcc >=14
+  - libexpat >=2.7.4,<3.0a0
+  - libzlib >=1.3.2,<2.0a0
+  - bzip2 >=1.0.8,<2.0a0
+  - lz4-c >=1.10.0,<1.11.0a0
+  - python_abi 3.12.* *_cp312
+  license: BSD-2-Clause
+  license_family: BSD
+  purls:
+  - pkg:pypi/osmium?source=hash-mapping
+  run_exports: {}
+  size: 1219597
+  timestamp: 1774540828025
+- conda: https://prefix.dev/conda-forge/linux-64/pyosmium-4.4.0-py314h878d25f_0.conda
+  sha256: e95d2ab72d054cb85925266be79ab0b6970214335012349d569be443b8ab7a2d
+  md5: 45c3f94d3a7283c4c911ad314c3def8c
+  depends:
+  - python
+  - requests
+  - __glibc >=2.17,<3.0.a0
+  - libstdcxx >=15
+  - libgcc >=15
+  - bzip2 >=1.0.8,<2.0a0
+  - libexpat >=2.11.0,<3.0a0
+  - libzlib >=1.3.2,<2.0a0
+  - lz4-c >=1.11.1,<1.12.0a0
+  - python_abi 3.14.* *_cp314
+  license: BSD-2-Clause
+  license_family: BSD
+  purls:
+  - pkg:pypi/osmium?source=hash-mapping
+  run_exports: {}
+  size: 1234523
+  timestamp: 1798056889366
 - conda: https://prefix.dev/conda-forge/linux-64/pyppmd-1.3.3-py312ha6a3dbb_0.conda
   sha256: 973ac000ccf1c5c045ebbafaa5d8500c0a4aa19d8327d1519b227aaa574777dc
   md5: 57c5a7c9ee64e7346cc66082e7ffd4d7
@@ -8125,7 +8179,7 @@ packages:
   - python >=3.11
   license: ISC
   purls:
-  - pkg:pypi/certifi?source=compressed-mapping
+  - pkg:pypi/certifi?source=hash-mapping
   run_exports: {}
   size: 135537
   timestamp: 1792764012327
@@ -13343,6 +13397,46 @@ packages:
   run_exports: {}
   size: 634717
   timestamp: 1791385076973
+- conda: https://prefix.dev/conda-forge/osx-64/pyosmium-4.3.0-py312h5d4f223_2.conda
+  sha256: 6efcfd3e22984251e3dbc84fd7430384248b5afc726fe6b6d081dfa83b8a3abe
+  md5: 4bff35de05f81ec3a6f85230cfc60e70
+  depends:
+  - python
+  - requests
+  - libcxx >=19
+  - __osx >=11.0
+  - bzip2 >=1.0.8,<2.0a0
+  - lz4-c >=1.10.0,<1.11.0a0
+  - libzlib >=1.3.2,<2.0a0
+  - libexpat >=2.7.4,<3.0a0
+  - python_abi 3.12.* *_cp312
+  license: BSD-2-Clause
+  license_family: BSD
+  purls:
+  - pkg:pypi/osmium?source=hash-mapping
+  run_exports: {}
+  size: 960225
+  timestamp: 1774541074347
+- conda: https://prefix.dev/conda-forge/osx-64/pyosmium-4.4.0-py314hb64b1d6_0.conda
+  sha256: 2134d4edb847419e360deded7f6cbce63df8e5f144e88b52d7a2f7694a04114a
+  md5: c558f344043427274a8557623d47688f
+  depends:
+  - python
+  - requests
+  - __osx >=11.0
+  - libcxx >=22
+  - libzlib >=1.3.2,<2.0a0
+  - python_abi 3.14.* *_cp314
+  - bzip2 >=1.0.8,<2.0a0
+  - lz4-c >=1.11.1,<1.12.0a0
+  - libexpat >=2.11.0,<3.0a0
+  license: BSD-2-Clause
+  license_family: BSD
+  purls:
+  - pkg:pypi/osmium?source=hash-mapping
+  run_exports: {}
+  size: 973718
+  timestamp: 1798056982183
 - conda: https://prefix.dev/conda-forge/osx-64/pyppmd-1.3.3-py312h6c38d84_0.conda
   sha256: 04be1124c5e6a1a23088c3b8d87b3b2a85b5f89b8e9f8e7715db609b5cd500e4
   md5: 845cafec5d118e2987cee33280708f64
@@ -13642,7 +13736,7 @@ packages:
   license: BSD-3-Clause
   license_family: BSD
   purls:
-  - pkg:pypi/scikit-learn?source=compressed-mapping
+  - pkg:pypi/scikit-learn?source=hash-mapping
   run_exports: {}
   size: 9947055
   timestamp: 1796886375078
@@ -17877,6 +17971,47 @@ packages:
   run_exports: {}
   size: 618901
   timestamp: 1791384666469
+- conda: https://prefix.dev/conda-forge/osx-arm64/pyosmium-4.3.0-py312hc975aae_2.conda
+  sha256: 9b4ce5e04e599f7463cfbb83ca75149a7343e4fb7488343a64a145ee78a91337
+  md5: 0792ce128cc5b60ce264d8fcb5f76f6f
+  depends:
+  - python
+  - requests
+  - __osx >=11.0
+  - libcxx >=19
+  - python 3.12.* *_cpython
+  - libexpat >=2.7.4,<3.0a0
+  - python_abi 3.12.* *_cp312
+  - bzip2 >=1.0.8,<2.0a0
+  - lz4-c >=1.10.0,<1.11.0a0
+  - libzlib >=1.3.2,<2.0a0
+  license: BSD-2-Clause
+  license_family: BSD
+  purls:
+  - pkg:pypi/osmium?source=hash-mapping
+  run_exports: {}
+  size: 876399
+  timestamp: 1774541073051
+- conda: https://prefix.dev/conda-forge/osx-arm64/pyosmium-4.4.0-py314h17d90bf_0.conda
+  sha256: fa3992f4ead1bbc48ac253409abff360d5d2b4abed04fe16df4da8700f95103c
+  md5: af7935a243cdc7906ee6c5668af862e2
+  depends:
+  - python
+  - requests
+  - __osx >=11.0
+  - libcxx >=22
+  - python_abi 3.14.* *_cp314
+  - libzlib >=1.3.2,<2.0a0
+  - bzip2 >=1.0.8,<2.0a0
+  - libexpat >=2.11.0,<3.0a0
+  - lz4-c >=1.11.1,<1.12.0a0
+  license: BSD-2-Clause
+  license_family: BSD
+  purls:
+  - pkg:pypi/osmium?source=hash-mapping
+  run_exports: {}
+  size: 892995
+  timestamp: 1798056896153
 - conda: https://prefix.dev/conda-forge/osx-arm64/pyppmd-1.3.3-py312h1a0056e_0.conda
   sha256: ed22b9ee154969f134cbe7a52e0c7a9fe041dbc6e69a24f7112426b6f27b98c4
   md5: 171ed4d8fc82763cb3145cf4194e0ebe
@@ -19495,7 +19630,7 @@ packages:
   license: BSD-3-Clause
   license_family: BSD
   purls:
-  - pkg:pypi/contourpy?source=hash-mapping
+  - pkg:pypi/contourpy?source=compressed-mapping
   run_exports: {}
   size: 252009
   timestamp: 1796289298778
@@ -22374,6 +22509,48 @@ packages:
   run_exports: {}
   size: 953822
   timestamp: 1791384686556
+- conda: https://prefix.dev/conda-forge/win-64/pyosmium-4.3.0-py312h3e3ada1_2.conda
+  sha256: ddbefbd1f335cd3e925d32a23f51c3b78a5509f31e27b6845cc117227509452c
+  md5: fa8fda1b8c289bca009511d4fd5e5d1c
+  depends:
+  - python
+  - requests
+  - vc >=14.3,<15
+  - vc14_runtime >=14.44.35208
+  - ucrt >=10.0.20348.0
+  - bzip2 >=1.0.8,<2.0a0
+  - python_abi 3.12.* *_cp312
+  - libexpat >=2.7.4,<3.0a0
+  - lz4-c >=1.10.0,<1.11.0a0
+  - libzlib >=1.3.2,<2.0a0
+  license: BSD-2-Clause
+  license_family: BSD
+  purls:
+  - pkg:pypi/osmium?source=hash-mapping
+  run_exports: {}
+  size: 880949
+  timestamp: 1774540932538
+- conda: https://prefix.dev/conda-forge/win-64/pyosmium-4.4.0-py314h2b9d971_0.conda
+  sha256: 49426f39872fbe23ba04a971d412132ec716bab2d8827baeaf32bda947878b97
+  md5: fda8b0794aabd886c5e19401ec5f57c5
+  depends:
+  - python
+  - requests
+  - vc >=14.3,<15
+  - vc14_runtime >=14.44.35211
+  - ucrt >=10.0.20348.0
+  - libexpat >=2.11.0,<3.0a0
+  - lz4-c >=1.11.1,<1.12.0a0
+  - bzip2 >=1.0.8,<2.0a0
+  - libzlib >=1.3.2,<2.0a0
+  - python_abi 3.14.* *_cp314
+  license: BSD-2-Clause
+  license_family: BSD
+  purls:
+  - pkg:pypi/osmium?source=hash-mapping
+  run_exports: {}
+  size: 888120
+  timestamp: 1798056890158
 - conda: https://prefix.dev/conda-forge/win-64/pyppmd-1.3.3-py312h0827de7_0.conda
   sha256: 1b1d29797ae7d12af67e884cdb8f5e709832dcd335e8fe4d17508370dfb3358d
   md5: a4ea943174760a14b45657dbde572f08
@@ -23145,4 +23322,5 @@ packages:
   - pyogrio>=0.12,<0.14
   - shapely>=2.1.2,<3
   - tifffile>=2024.8.30
+  - osmium>=4.3.0,<5
   requires_python: '>=3.12'

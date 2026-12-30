@@ -30,6 +30,14 @@ rows of a search.
    :members:
    :inherited-members:
 
+.. autoclass:: OpenStreetMap
+   :members:
+   :inherited-members:
+
+.. autoclass:: DiDo
+   :members:
+   :inherited-members:
+
 .. autoclass:: Provider
    :members:
 
@@ -45,8 +53,9 @@ Synchronisation with a catalog
 .. autofunction:: urbandata_fr.sync.clean
 
 ``urbandata_fr.sync.PROVIDERS`` maps the names usable as ``provider`` in a
-download configuration to their class: ``datagouv`` (`DataGouv`) and
-``geoplateforme`` (`Geoplateforme`).
+download configuration to their class: ``datagouv`` (`DataGouv`),
+``geoplateforme`` (`Geoplateforme`), ``openstreetmap`` (`OpenStreetMap`) and
+``dido`` (`DiDo`).
 ``urbandata_fr.sync.TILE_PROVIDERS`` adds the caches of tiles, ``lidarhd``
 (`LidarHD`) and ``bdortho`` (`BDOrtho`), which ``sync`` leaves as they are.
 
@@ -56,6 +65,13 @@ Conversion to Parquet
 .. autofunction:: convert
 
 .. autofunction:: infer_types
+
+OpenStreetMap files
+-------------------
+
+.. autofunction:: read_osm
+
+.. autofunction:: convert_osm
 
 Command line
 ------------

@@ -13,7 +13,13 @@ analysis, and to convert it to Parquet:
 - the orthophoto of the IGN at 20 cm, by area, in colors or infrared
   (class `BDOrtho`);
 - the datasets of [data.gouv.fr](https://www.data.gouv.fr): BAAC (road
-  accidents), carpooling proof register… (class `DataGouv`).
+  accidents), carpooling proof register… (class `DataGouv`);
+- [OpenStreetMap](https://www.openstreetmap.org), from the extracts of
+  [Geofabrik](https://download.geofabrik.de), filtered by tags (class
+  `OpenStreetMap`);
+- the statistics of the SDES, on its platform
+  [DiDo](https://data.statistiques.developpement-durable.gouv.fr/dido/api/v1/apidoc.html):
+  fleet and registrations of vehicles, warehouses… (class `DiDo`).
 
 Each provider has the same interface: `search(...)` returns a DataFrame, one
 row per downloadable file, and `download(folder, ...)` downloads the rows of a
@@ -235,6 +241,54 @@ Files are named by their title when it is a file name, else by their URL.
 
 See the tutorial [Downloading from data.gouv.fr](https://chourmo.github.io/urbandata-fr/tutorials/datagouv.html).
 
+## OpenStreetMap
+
+```python
+from urbandata_fr import OpenStreetMap, read_osm
+
+osm = OpenStreetMap()
+osm.zones("provence")                 # zones with an extract
+found = osm.search("provence-alpes-cote-d-azur", latest=True)
+
+# Only the car and bicycle parkings, as GeoParquet: the PBF file is deleted
+tags = {"amenity": ["parking", "bicycle_parking"]}
+paths = osm.download("osm", resources=found, tags=tags,
+                     columns=["amenity", "access", "capacity"])
+
+# A PBF file already there
+parkings = read_osm("extract.osm.pbf", tags)
+```
+
+There is one extract by region and date: the last days, the first day of the
+last months, and the first of January of the years since 2014. The regions of
+France are the ones before 2016. Without `tags`, `download` keeps the PBF file.
+
+The result has one row per object, in longitude and latitude (EPSG:4326): its
+type and id, one column per key asked, all its tags as JSON text in `tags`, and
+its geometry. A closed way is a polygon or a line depending on its tags (`area`
+decides otherwise).
+
+OpenStreetMap data is under the
+[ODbL](https://www.openstreetmap.org/copyright): credit "© OpenStreetMap
+contributors", and share under the same licence a database derived from it.
+
+## Statistics of the SDES (DiDo)
+
+```python
+from urbandata_fr import DiDo
+
+dido = DiDo()
+dido.search_datasets("véhicules")     # id and title of the datasets
+
+# Fleet of vehicles by commune, engine and Crit'Air, on the 1st of January
+fleet = dido.search("682c33e7d455a8571c7d00ff", latest=True)
+paths = dido.download("fleet", resources=fleet, parquet=True)
+```
+
+`search` returns one row per data file and edition (year and month). The service
+gives neither size nor checksum: `download` checks the number of rows. The CSV
+file is kept, or converted with `convert` when `parquet` is true.
+
 ## Common download options
 
 - `by_edition=True` puts each file in a subfolder named by its edition (`2025`,
@@ -250,7 +304,7 @@ catalog describes its download in the `download` key of its `metadata.yaml`:
 
 ```yaml
 download:
-  provider: geoplateforme      # geoplateforme or datagouv (lidarhd, bdortho: below)
+  provider: geoplateforme      # or datagouv, openstreetmap, dido (lidarhd, bdortho: below)
   search: {product: BDTOPO, zone: R93, format: GPKG, title: TOUSTHEMES}
   options: {extract: true}     # optional: arguments of download
 ```
