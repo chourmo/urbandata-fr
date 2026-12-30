@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.8.0 (2026-12-30)
 
 - `OpenStreetMap`: searches and downloads the extracts of OpenStreetMap published
   by Geofabrik, by region and date; with `tags`, keeps only the objects asked, as
