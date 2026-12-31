@@ -213,6 +213,18 @@ colors of the Bouches-du-Rhône), can be downloaded with `Geoplateforme`
 White pixels (255, 255, 255), which fill the places without photo, are
 declared as no data: a saturated white roof is then missing too.
 
+### Land cover (CoSIA)
+
+CoSIA, the land cover that the IGN reads in the BD ORTHO, is a product of
+`Geoplateforme`: polygons in one archive by departement and edition.
+
+```python
+ign.search("COSIA", zone="D013", format="GPKG", edition="2023")
+```
+
+In the `search` of a catalog, `edition: "2023"` keeps this edition; without it,
+`sync` takes the latest one.
+
 ## Datasets of data.gouv.fr
 
 ```python
