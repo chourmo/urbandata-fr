@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.8.1 (2026-12-31)
 
 - `Geoplateforme.search` leaves out the `.md5` files that some entries (CoSIA) list
   beside their archives: they were downloaded as data.
