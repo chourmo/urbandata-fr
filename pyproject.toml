@@ -2,7 +2,7 @@
 description = "Search and download French open data on urban mobility"
 name = "urbandata-fr"
 requires-python = ">=3.12"
-version = "0.8.1"
+version = "0.8.2"
 # Keep in sync with [tool.pixi.dependencies] and
 # [tool.pixi.package.run-dependencies].
 dependencies = [
@@ -33,7 +33,7 @@ preview = ["pixi-build"]
 
 [tool.pixi.package]
 name = "urbandata-fr"
-version = "0.8.1"
+version = "0.8.2"
 
 [tool.pixi.pypi-dependencies]
 urbandata-fr = { path = ".", editable = true }
@@ -51,7 +51,7 @@ py7zr = ">=1.1.4,<2"
 pyarrow = ">=24.0.0,<27"
 geopandas = ">=1.1.4,<2"
 pyogrio = ">=0.12,<0.14"
-provenancehelpers = ">=0.2.0,<0.3"
+provenancehelpers = ">=0.2.0,<0.4"
 shapely = ">=2.1.2,<3"
 tifffile = ">=2024.8.30"
 # named osmium on PyPI
@@ -67,7 +67,7 @@ py7zr = ">=1.1.4,<2"
 pyarrow = ">=26.0.1,<27"
 geopandas = ">=1.2.1,<2"
 pyogrio = ">=0.13.0,<0.14"
-provenancehelpers = ">=0.2.0,<0.3"
+provenancehelpers = ">=0.2.0,<0.4"
 shapely = ">=2.1.2,<3"
 tifffile = ">=2026.9.15"
 pyosmium = ">=4.4.0,<5"

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.8.2 (2026-12-31)
+
+- provenancehelpers 0.3 is accepted (`>=0.2.0,<0.4`), so that the package installs
+  beside cataloghelpers 1.2.
+
 ## 0.8.1 (2026-12-31)
 
 - `Geoplateforme.search` leaves out the `.md5` files that some entries (CoSIA) list
