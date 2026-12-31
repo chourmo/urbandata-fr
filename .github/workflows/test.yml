@@ -39,7 +39,7 @@ jobs:
               project[name] = dep[len(name):]
           run = p["tool"]["pixi"]["package"]["run-dependencies"]
           # the packages of the urbandev channel are only in run-dependencies
-          urbandev = {"provenancehelpers"}
+          urbandev = {"geometryhelpers", "provenancehelpers"}
           others = {k: v for k, v in run.items() if k != "python" and k not in urbandev}
           # conda name -> PyPI name
           others["osmium"] = others.pop("pyosmium")

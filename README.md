@@ -384,6 +384,19 @@ infer_types("trajets.csv")      # types convert would give to the columns of a C
   schema from one edition to the next.
 - Shapefile and GeoJSON: read with geopandas (pyogrio), original coordinate
   reference system kept.
+- Shapefile and GeoJSON read by small areas afterwards: `spatial_sort=True`
+  sorts the features along a Hilbert curve and adds their bounding box, so
+  that `geopandas.read_parquet(path, bbox=...)` only reads the row groups
+  around the area. `split_size=500` also cuts the polygons wider than 500 m
+  that have many points (land cover, forests, flood areas): otherwise one of
+  them, spread over the whole file, is read with any area. The pieces repeat
+  the attributes and have the number of their feature in the column `feature`:
+  group by it before counting features or summing an attribute.
+
+  ```python
+  convert("land_cover.shp", "land_cover.parquet",
+          spatial_sort=True, split_size=500, row_group_size=20_000)
+  ```
 - The file is written under a hidden name (`_<name>.part`), then renamed once
   complete; it holds the provenance block of
   [provenancehelpers](https://github.com/chourmo/provenancehelpers) (name of

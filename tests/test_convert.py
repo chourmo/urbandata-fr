@@ -289,3 +289,72 @@ def test_geojson(tmp_path, frame):
         convert(
             tmp_path / "points.geojson", tmp_path / "x.parquet", types={"n": "int8"}
         )
+
+
+# --- reading by area --------------------------------------------------------
+
+
+def shapes_file(path):
+    """A wide polygon with many points, small ones far from each other in the
+    file but close on the ground, and a feature without geometry"""
+    import geopandas as gpd
+    from shapely.geometry import Point, box
+
+    wide = Point(500, 500).buffer(400, 1000)
+    places = [(x, y) for shift in (0, 1) for x in (0, 900) for y in (0, 900)]
+    small = [box(x + i, y, x + i + 1, y + 1) for i, (x, y) in enumerate(places)]
+    frame = gpd.GeoDataFrame(
+        {"name": [f"s{i}" for i in range(8)] + ["wide", "none"]},
+        geometry=[*small, wide, None],
+        crs=2154,
+    )
+    frame.to_file(path)
+    return frame
+
+
+def test_spatial_sort(tmp_path):
+    gpd = pytest.importorskip("geopandas")
+    frame = shapes_file(tmp_path / "a.geojson")
+
+    dest = convert(tmp_path / "a.geojson", tmp_path / "a.parquet", spatial_sort=True)
+
+    result = gpd.read_parquet(dest)
+    assert sorted(result["name"]) == sorted(frame["name"])
+    assert result["name"].iloc[-1] == "none"
+    order = result["name"].tolist()
+    # the two polygons of each corner follow each other
+    for i in (0, 3):
+        assert abs(order.index(f"s{i}") - order.index(f"s{i + 4}")) == 1
+    corner = gpd.read_parquet(dest, bbox=(0, 0, 20, 20))
+    assert sorted(corner["name"]) == ["s0", "s4"]
+    assert ph.read_provenance(dest)["parameters"] == {"spatial_sort": "hilbert"}
+
+
+def test_split_size(tmp_path):
+    gpd = pytest.importorskip("geopandas")
+    frame = shapes_file(tmp_path / "a.geojson")
+
+    options = {"split_size": 100, "spatial_sort": True}
+    dest = convert(tmp_path / "a.geojson", tmp_path / "a.parquet", **options)
+
+    result = gpd.read_parquet(dest)
+    wide = result[result["name"] == "wide"]
+    assert len(wide) > 20 and set(wide["feature"]) == {8}
+    assert len(result) - len(wide) == 9
+    assert wide.area.sum() == pytest.approx(frame.area[8])
+    assert pq.read_schema(dest).field("feature").type == pa.int64()
+    parameters = ph.read_provenance(dest)["parameters"]
+    assert parameters == {"split_size": 100, "spatial_sort": "hilbert"}
+
+
+def test_reading_by_area_errors(tmp_path):
+    pytest.importorskip("geopandas")
+    source = write(tmp_path / "a.csv", CSV)
+    for options in ({"spatial_sort": True}, {"split_size": 10}):
+        with pytest.raises(ValueError, match="geographic"):
+            convert(source, tmp_path / "a.parquet", **options)
+    frame = shapes_file(tmp_path / "b.geojson").assign(feature=1, bbox=2)
+    frame.to_file(tmp_path / "b.geojson")
+    for options in ({"spatial_sort": True}, {"split_size": 10}):
+        with pytest.raises(ValueError, match="adds a column"):
+            convert(tmp_path / "b.geojson", tmp_path / "b.parquet", **options)

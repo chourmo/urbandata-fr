@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.9.0 (2026-12-31)
+
+- `convert`: two options for the geographic files read by small areas.
+  `spatial_sort` sorts the features along a Hilbert curve and adds the `bbox`
+  column of GeoParquet 1.1; `split_size` cuts the wide polygons, whose pieces
+  keep the number of their feature. Without them, nothing changes.
+- geometryhelpers is a new dependency, and geopandas 1.2 or later is required.
+
 ## 0.8.2 (2026-12-31)
 
 - provenancehelpers 0.3 is accepted (`>=0.2.0,<0.4`), so that the package installs
