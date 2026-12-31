@@ -215,7 +215,9 @@ class Geoplateforme(Provider):
                     else None,
                 }
             )
-        return rows
+        # some entries (CoSIA) also list the checksum of the archive as a file
+        kept = [r for r in rows if not r["url"].lower().endswith(".md5")]
+        return kept or rows
 
     # ------------------------------------------------------------ search
     def search(

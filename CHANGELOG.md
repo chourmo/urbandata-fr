@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- `Geoplateforme.search` leaves out the `.md5` files that some entries (CoSIA) list
+  beside their archives: they were downloaded as data.
+
 ## 0.8.0 (2026-12-30)
 
 - `OpenStreetMap`: searches and downloads the extracts of OpenStreetMap published

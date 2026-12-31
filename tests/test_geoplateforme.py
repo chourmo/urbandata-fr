@@ -138,6 +138,21 @@ def test_search_reads_files_of_kept_entries_only(ign):
     assert sum("/resource/BDTOPO/" in u for u in ign.asked) == 1
 
 
+def test_search_leaves_out_checksum_files(monkeypatch):
+    title = "COSIA_1-0__GPKG_LAMB93_D013_2023-01-01"
+    url = f"{DOWNLOAD_URL}/download/COSIA/{title}/{title}"
+    files = file_entry(url + ".md5", 129, "0" * 32) + file_entry(url + ".7z", 9, MD5)
+    pages = {title: feed(files), "COSIA": feed(listing_entry(title))}
+    monkeypatch.setattr(
+        Geoplateforme,
+        "_get",
+        lambda self, url: pages[url.split("?")[0].rsplit("/", 1)[1]],
+    )
+    df = Geoplateforme().search("COSIA")
+    assert df["url"].tolist() == [url + ".7z"]
+    assert df["checksum"].tolist() == [f"md5:{MD5}"]
+
+
 def test_search_empty_has_columns(ign):
     df = ign.search("BDTOPO", zone="D013")
     assert df.empty and "checksum" in df.columns
