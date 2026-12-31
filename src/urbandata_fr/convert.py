@@ -6,6 +6,10 @@ the values (integers of the smallest width, decimals, ISO dates and
 timestamps), ZSTD compression and row groups. Corrections and harmonizations
 belong to the domain libraries.
 
+Large geographic files are often read by small areas. Two options prepare them for
+it, without changing the values: ``spatial_sort`` writes the features that are close
+to each other together, and ``split_size`` cuts the widest polygons.
+
 A file inside a zip archive is read without extracting the archive. The
 Parquet file has the provenance block of provenancehelpers (source file name,
 never its folder).
@@ -37,6 +41,10 @@ ROW_GROUP_SIZE = 100_000
 COMPRESSION_LEVEL = 9
 """ZSTD level: on real sources, 15 to 25 % smaller than the default level for
 a few seconds more; higher levels are much slower."""
+SPLIT_POINTS = 1000
+"""Polygons with fewer points are not cut by ``split_size``."""
+FEATURE = "feature"
+"""Column added by ``split_size``: number of the feature in the source, from 0."""
 BLOCK_SIZE = 1 << 24
 """Bytes read at once from a CSV file (16 MiB)."""
 
@@ -61,6 +69,8 @@ def convert(
     types: dict | None = None,
     delimiter: str | None = None,
     encoding: str | None = None,
+    spatial_sort: bool = False,
+    split_size: float | None = None,
     row_group_size: int = ROW_GROUP_SIZE,
     compression_level: int = COMPRESSION_LEVEL,
     edition: str | None = None,
@@ -85,8 +95,24 @@ def convert(
     delimiter, encoding : str, optional
         CSV only: detected when not given (delimiter among ``; , tab |``,
         encoding UTF-8 or else cp1252).
+    spatial_sort : bool
+        Shapefile and GeoJSON only: sorts the features along a Hilbert curve and
+        adds their bounding box in a ``bbox`` column (covering of GeoParquet 1.1).
+        A row group then covers a small area, and
+        ``geopandas.read_parquet(dest, bbox=...)`` skips the others. Features
+        without geometry are the last ones.
+    split_size : float, optional
+        Shapefile and GeoJSON of polygons only: cuts those wider than this size,
+        in the units of the CRS, along a grid (``split_polygons`` of
+        geometryhelpers), if they have at least ``SPLIT_POINTS`` points. One
+        polygon spread over a whole area is read with any part of it, and its
+        row group too. The rows are not the features of the source any more: the
+        pieces of a feature have the same number in the column ``feature`` and
+        repeat its attributes. Group by it before counting, or summing an
+        attribute. The polygons must be valid. Use it with ``spatial_sort``.
     row_group_size : int
-        Rows per row group.
+        Rows per row group. A few tens of thousands read small areas faster with
+        ``spatial_sort``.
     compression_level : int
         ZSTD compression level (1 to 22).
     edition, dataset : str, optional
@@ -107,7 +133,8 @@ def convert(
         If ``dest`` exists and ``overwrite`` is False.
     ValueError
         If the format is not supported, the zip member is ambiguous or
-        missing, or a column of ``types`` is unknown.
+        missing, a column of ``types`` is unknown, or an option does not apply
+        to the file.
     """
     source, dest = Path(source), Path(dest)
     if dest.exists() and not overwrite:
@@ -118,6 +145,8 @@ def convert(
         raise ValueError(f"Format '{suffix}' not supported: CSV, Shapefile, GeoJSON.")
     if suffix in GEO_SUFFIXES and (types or delimiter or encoding):
         raise ValueError("types, delimiter and encoding apply to CSV files only.")
+    if suffix in CSV_SUFFIXES and (spatial_sort or split_size is not None):
+        raise ValueError("spatial_sort and split_size apply to geographic files only.")
 
     parameters = {"member": member} if member else {}
     sources = [ph.source(source, edition=edition, dataset=dataset)]
@@ -126,8 +155,8 @@ def convert(
     try:
         if suffix in GEO_SUFFIXES:
             _convert_geo(
-                source, member, hidden, row_group_size, compression_level,
-                parameters, sources,
+                source, member, hidden, spatial_sort, split_size, row_group_size,
+                compression_level, parameters, sources,
             )  # fmt: skip
         else:
             _convert_csv(
@@ -407,21 +436,58 @@ def _convert_csv(
 # --- Shapefile, GeoJSON ----------------------------------------------------
 
 
+def _split(frame, size: float):
+    """The wide polygons cut, with the number of their feature"""
+    if FEATURE in frame:
+        raise ValueError(f"split_size adds a column '{FEATURE}': the file has one.")
+
+    import geometryhelpers as gh
+    import pandas as pd
+
+    pieces = gh.split_polygons(
+        frame.geometry.reset_index(drop=True), size, min_points=SPLIT_POINTS, threads=0
+    )
+    feature = pieces.index
+    frame = frame.iloc[feature].set_geometry(pieces.array)
+    frame.insert(0, FEATURE, pd.array(feature, dtype="int64[pyarrow]"))
+    return frame
+
+
+def _sort(frame):
+    """Features in the order of a Hilbert curve, those without geometry at the end"""
+    import pandas as pd
+
+    empty = frame.geometry.isna() | frame.geometry.is_empty
+    filled = frame[~empty]
+    order = filled.hilbert_distance().to_numpy().argsort(kind="stable")
+    return pd.concat([filled.iloc[order], frame[empty]])
+
+
 def _convert_geo(
-    source, member, path, row_group_size, compression_level, parameters, sources
-) -> None:
+    source, member, path, spatial_sort, split_size, row_group_size,
+    compression_level, parameters, sources,
+) -> None:  # fmt: skip
     import geopandas as gpd
 
     location = f"/vsizip/{source}/{member}" if member else str(source)
     frame = gpd.read_file(location)
+    software = ["geopandas", "pyogrio", "pyarrow"]
+    if split_size is not None:
+        frame = _split(frame, split_size)
+        parameters = {**parameters, "split_size": split_size}
+        software.append("geometryhelpers")
+    if spatial_sort:
+        if "bbox" in frame:
+            raise ValueError("spatial_sort adds a column 'bbox': the file has one.")
+        frame = _sort(frame)
+        parameters = {**parameters, "spatial_sort": "hilbert"}
     buffer = pa.BufferOutputStream()
-    frame.to_parquet(buffer, compression=None, index=False)
+    frame.to_parquet(
+        buffer, compression=None, index=False, write_covering_bbox=spatial_sort
+    )
     table = pq.read_table(pa.BufferReader(buffer.getvalue()))
     provenance = ph.make_provenance(
-        "urbandata-fr",
-        software=["geopandas", "pyogrio", "pyarrow"],
-        sources=sources,
-        parameters=parameters,
+        "urbandata-fr", software=software, sources=sources, parameters=parameters
     )
     pq.write_table(
         ph.attach(table, provenance),

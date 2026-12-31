@@ -9,7 +9,7 @@ dependencies = [
     "pandas>=3.0.5,<4",
     "py7zr>=1.1.4,<2",
     "pyarrow>=24.0.0,<27",
-    "geopandas>=1.1.4,<2",
+    "geopandas>=1.2.0,<2",
     "pyogrio>=0.12,<0.14",
     "shapely>=2.1.2,<3",
     "tifffile>=2024.8.30",
@@ -49,9 +49,10 @@ python = ">=3.12"
 pandas = ">=3.0.5,<4"
 py7zr = ">=1.1.4,<2"
 pyarrow = ">=24.0.0,<27"
-geopandas = ">=1.1.4,<2"
+geopandas = ">=1.2.0,<2"
 pyogrio = ">=0.12,<0.14"
 provenancehelpers = ">=0.2.0,<0.4"
+geometryhelpers = ">=0.4.22,<0.5"
 shapely = ">=2.1.2,<3"
 tifffile = ">=2024.8.30"
 # named osmium on PyPI
@@ -68,6 +69,7 @@ pyarrow = ">=26.0.1,<27"
 geopandas = ">=1.2.1,<2"
 pyogrio = ">=0.13.0,<0.14"
 provenancehelpers = ">=0.2.0,<0.4"
+geometryhelpers = ">=0.4.22,<0.5"
 shapely = ">=2.1.2,<3"
 tifffile = ">=2026.9.15"
 pyosmium = ">=4.4.0,<5"
@@ -89,9 +91,10 @@ python = "3.12.*"
 pandas = "3.0.5.*"
 py7zr = "1.1.4.*"
 pyarrow = "24.0.0.*"
-geopandas = "1.1.4.*"
+geopandas = "1.2.0.*"
 pyogrio = "0.12.*"
 provenancehelpers = { version = "0.2.0.*", channel = "https://prefix.dev/urbandev" }
+geometryhelpers = { version = "0.4.22.*", channel = "https://prefix.dev/urbandev" }
 shapely = "2.1.2.*"
 tifffile = "2024.8.30.*"
 pyosmium = "4.3.0.*"
