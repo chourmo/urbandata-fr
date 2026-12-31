@@ -275,8 +275,8 @@ environments:
       - conda: https://prefix.dev/conda-forge/noarch/virtualenv-20.29.1-pyhd8ed1ab_0.conda
       - conda: https://prefix.dev/conda-forge/noarch/xyzservices-2026.9.1-pyhd8ed1ab_0.conda
       - conda: https://prefix.dev/conda-forge/noarch/zipp-4.1.2-pyh5ded981_0.conda
-      - conda: https://prefix.dev/urbandev/noarch/cataloghelpers-1.0.0-pyh4616a5c_0.conda
-      - conda: https://prefix.dev/urbandev/noarch/provenancehelpers-0.2.0-pyh4616a5c_0.conda
+      - conda: https://prefix.dev/urbandev/noarch/cataloghelpers-1.2.1-pyh4616a5c_0.conda
+      - conda: https://prefix.dev/urbandev/noarch/provenancehelpers-0.3.0-pyh4616a5c_0.conda
       - pypi: ./
       osx-64:
       - conda: https://prefix.dev/conda-forge/noarch/_python_abi3_support-1.0-hd8ed1ab_3.conda
@@ -511,8 +511,8 @@ environments:
       - conda: https://prefix.dev/conda-forge/osx-64/zlib-1.3.2-ha1762fc_4.conda
       - conda: https://prefix.dev/conda-forge/osx-64/zlib-ng-2.3.3-h646e873_1.conda
       - conda: https://prefix.dev/conda-forge/osx-64/zstd-1.6.0-h7710f1d_0.conda
-      - conda: https://prefix.dev/urbandev/noarch/cataloghelpers-1.0.0-pyh4616a5c_0.conda
-      - conda: https://prefix.dev/urbandev/noarch/provenancehelpers-0.2.0-pyh4616a5c_0.conda
+      - conda: https://prefix.dev/urbandev/noarch/cataloghelpers-1.2.1-pyh4616a5c_0.conda
+      - conda: https://prefix.dev/urbandev/noarch/provenancehelpers-0.3.0-pyh4616a5c_0.conda
       - pypi: ./
       osx-arm64:
       - conda: https://prefix.dev/conda-forge/noarch/backports.zstd-1.9.0-py314h723298c_0.conda
@@ -744,8 +744,8 @@ environments:
       - conda: https://prefix.dev/conda-forge/osx-arm64/zlib-1.3.2-hd9a3630_4.conda
       - conda: https://prefix.dev/conda-forge/osx-arm64/zlib-ng-2.3.3-h31dac16_1.conda
       - conda: https://prefix.dev/conda-forge/osx-arm64/zstd-1.6.0-hc9dc16f_0.conda
-      - conda: https://prefix.dev/urbandev/noarch/cataloghelpers-1.0.0-pyh4616a5c_0.conda
-      - conda: https://prefix.dev/urbandev/noarch/provenancehelpers-0.2.0-pyh4616a5c_0.conda
+      - conda: https://prefix.dev/urbandev/noarch/cataloghelpers-1.2.1-pyh4616a5c_0.conda
+      - conda: https://prefix.dev/urbandev/noarch/provenancehelpers-0.3.0-pyh4616a5c_0.conda
       - pypi: ./
       win-64:
       - conda: https://prefix.dev/conda-forge/noarch/_python_abi3_support-1.0-hd8ed1ab_3.conda
@@ -970,8 +970,8 @@ environments:
       - conda: https://prefix.dev/conda-forge/win-64/zlib-1.3.2-h6590445_4.conda
       - conda: https://prefix.dev/conda-forge/win-64/zlib-ng-2.3.3-h0261ad2_1.conda
       - conda: https://prefix.dev/conda-forge/win-64/zstd-1.6.0-h49982e4_0.conda
-      - conda: https://prefix.dev/urbandev/noarch/cataloghelpers-1.0.0-pyh4616a5c_0.conda
-      - conda: https://prefix.dev/urbandev/noarch/provenancehelpers-0.2.0-pyh4616a5c_0.conda
+      - conda: https://prefix.dev/urbandev/noarch/cataloghelpers-1.2.1-pyh4616a5c_0.conda
+      - conda: https://prefix.dev/urbandev/noarch/provenancehelpers-0.3.0-pyh4616a5c_0.conda
       - pypi: ./
   docs:
     channels:
@@ -1247,8 +1247,8 @@ environments:
       - conda: https://prefix.dev/conda-forge/noarch/virtualenv-21.19.0-pyh5ded981_0.conda
       - conda: https://prefix.dev/conda-forge/noarch/xyzservices-2026.9.1-pyhd8ed1ab_0.conda
       - conda: https://prefix.dev/conda-forge/noarch/zipp-4.1.2-pyh5ded981_0.conda
-      - conda: https://prefix.dev/urbandev/noarch/cataloghelpers-1.0.0-pyh4616a5c_0.conda
-      - conda: https://prefix.dev/urbandev/noarch/provenancehelpers-0.2.0-pyh4616a5c_0.conda
+      - conda: https://prefix.dev/urbandev/noarch/cataloghelpers-1.2.1-pyh4616a5c_0.conda
+      - conda: https://prefix.dev/urbandev/noarch/provenancehelpers-0.3.0-pyh4616a5c_0.conda
       - pypi: ./
       osx-64:
       - conda: https://prefix.dev/conda-forge/noarch/_python_abi3_support-1.0-hd8ed1ab_3.conda
@@ -1505,8 +1505,8 @@ environments:
       - conda: https://prefix.dev/conda-forge/osx-64/zlib-1.3.2-ha1762fc_4.conda
       - conda: https://prefix.dev/conda-forge/osx-64/zlib-ng-2.3.3-h646e873_1.conda
       - conda: https://prefix.dev/conda-forge/osx-64/zstd-1.6.0-h7710f1d_0.conda
-      - conda: https://prefix.dev/urbandev/noarch/cataloghelpers-1.0.0-pyh4616a5c_0.conda
-      - conda: https://prefix.dev/urbandev/noarch/provenancehelpers-0.2.0-pyh4616a5c_0.conda
+      - conda: https://prefix.dev/urbandev/noarch/cataloghelpers-1.2.1-pyh4616a5c_0.conda
+      - conda: https://prefix.dev/urbandev/noarch/provenancehelpers-0.3.0-pyh4616a5c_0.conda
       - pypi: ./
       osx-arm64:
       - conda: https://prefix.dev/conda-forge/noarch/accessible-pygments-0.0.5-pyh5ded981_2.conda
@@ -1760,8 +1760,8 @@ environments:
       - conda: https://prefix.dev/conda-forge/osx-arm64/zlib-1.3.2-hd9a3630_4.conda
       - conda: https://prefix.dev/conda-forge/osx-arm64/zlib-ng-2.3.3-h31dac16_1.conda
       - conda: https://prefix.dev/conda-forge/osx-arm64/zstd-1.6.0-hc9dc16f_0.conda
-      - conda: https://prefix.dev/urbandev/noarch/cataloghelpers-1.0.0-pyh4616a5c_0.conda
-      - conda: https://prefix.dev/urbandev/noarch/provenancehelpers-0.2.0-pyh4616a5c_0.conda
+      - conda: https://prefix.dev/urbandev/noarch/cataloghelpers-1.2.1-pyh4616a5c_0.conda
+      - conda: https://prefix.dev/urbandev/noarch/provenancehelpers-0.3.0-pyh4616a5c_0.conda
       - pypi: ./
       win-64:
       - conda: https://prefix.dev/conda-forge/noarch/_python_abi3_support-1.0-hd8ed1ab_3.conda
@@ -2007,8 +2007,8 @@ environments:
       - conda: https://prefix.dev/conda-forge/win-64/zlib-1.3.2-h6590445_4.conda
       - conda: https://prefix.dev/conda-forge/win-64/zlib-ng-2.3.3-h0261ad2_1.conda
       - conda: https://prefix.dev/conda-forge/win-64/zstd-1.6.0-h49982e4_0.conda
-      - conda: https://prefix.dev/urbandev/noarch/cataloghelpers-1.0.0-pyh4616a5c_0.conda
-      - conda: https://prefix.dev/urbandev/noarch/provenancehelpers-0.2.0-pyh4616a5c_0.conda
+      - conda: https://prefix.dev/urbandev/noarch/cataloghelpers-1.2.1-pyh4616a5c_0.conda
+      - conda: https://prefix.dev/urbandev/noarch/provenancehelpers-0.3.0-pyh4616a5c_0.conda
       - pypi: ./
   oldest:
     channels:
@@ -7685,7 +7685,7 @@ packages:
   license: BSD-3-Clause
   license_family: BSD
   purls:
-  - pkg:pypi/shapely?source=compressed-mapping
+  - pkg:pypi/shapely?source=hash-mapping
   run_exports: {}
   size: 647323
   timestamp: 1789120071523
@@ -13736,7 +13736,7 @@ packages:
   license: BSD-3-Clause
   license_family: BSD
   purls:
-  - pkg:pypi/scikit-learn?source=hash-mapping
+  - pkg:pypi/scikit-learn?source=compressed-mapping
   run_exports: {}
   size: 9947055
   timestamp: 1796886375078
@@ -23302,6 +23302,23 @@ packages:
   run_exports: {}
   size: 34239
   timestamp: 1798053656525
+- conda: https://prefix.dev/urbandev/noarch/cataloghelpers-1.2.1-pyh4616a5c_0.conda
+  sha256: 61202d37f3bc7a15bde2e7e537a7a6e5aa073d4130662b311a7f7ceb4f6c474a
+  md5: 694d19ad3b70b9ed44c12de260d7bddc
+  depends:
+  - python >=3.11
+  - python *
+  - pyarrow >=24.0.0,<27
+  - pyyaml >=6.0.1,<7
+  - provenancehelpers >=0.3.0,<0.4
+  constrains:
+  - pyogrio >=0.11.1,<0.14
+  - pyproj >=3.7.1,<4
+  - shapely >=2.1.1,<3
+  license: MIT
+  run_exports: {}
+  size: 55914
+  timestamp: 1798726018581
 - conda: https://prefix.dev/urbandev/noarch/provenancehelpers-0.2.0-pyh4616a5c_0.conda
   sha256: e90815a011b078551d92ffcbc23453bb0208f637db68156ea2084d29540c68c3
   md5: 49234802619400e8145aa9e910c15750
@@ -23312,6 +23329,18 @@ packages:
   run_exports: {}
   size: 9464
   timestamp: 1798046949475
+- conda: https://prefix.dev/urbandev/noarch/provenancehelpers-0.3.0-pyh4616a5c_0.conda
+  sha256: f57b0e52930f5fb4f625eb4ce98039d734559a4997f0d769bb3afaa4c128681d
+  md5: b0f646948c35f48c721c1c4ce533e541
+  depends:
+  - python >=3.11
+  - python *
+  constrains:
+  - pyarrow >=24.0.0,<27
+  license: MIT
+  run_exports: {}
+  size: 10216
+  timestamp: 1798722081617
 - pypi: ./
   name: urbandata-fr
   requires_dist:
