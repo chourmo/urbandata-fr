@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.9.0 (2026-12-31)
 
 - `convert`: two options for the geographic files read by small areas.
   `spatial_sort` sorts the features along a Hilbert curve and adds the `bbox`
