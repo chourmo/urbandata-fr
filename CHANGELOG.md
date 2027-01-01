@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.10.0 (2027-01-01)
 
 - **Breaking**: `sync`, `pending` and `clean` no longer take a dataset of a
   catalog but its folder, and `sync` and `pending` the download configuration:
