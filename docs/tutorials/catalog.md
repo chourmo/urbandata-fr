@@ -21,8 +21,9 @@ catalog.create_theme("Safety")
 source = catalog.create_dataset("Safety", "sources", "baac_caract")
 ```
 
-The `download` key of its `metadata.yaml` says where its editions come from:
-the provider (`datagouv` or `geoplateforme`), the arguments of its `search`
+urbandata-fr does not know the catalog: `sync` takes the folder of the dataset
+and a download configuration, which is kept here in the `download` key of the
+`metadata.yaml`. It says where the editions come from: the provider (`datagouv` or `geoplateforme`), the arguments of its `search`
 and, optionally, `options`, the arguments of its `download`:
 
 ```python
@@ -51,7 +52,8 @@ rest of the file:
 ```python
 from urbandata_fr import validate_download
 
-validate_download(source.metadata()["download"])
+download = source.metadata()["download"]
+validate_download(download)
 # []
 validate_download({"provider": "datagouv", "search": {"dataset": "x", "zone": "R93"}})
 # ['unknown search arguments of datagouv: zone']
@@ -66,12 +68,12 @@ more recent than its latest one:
 ```python
 from urbandata_fr import sync
 
-sync(source)[["title", "edition", "size"]]
+sync(source.path, download)[["title", "edition", "size"]]
 # Caract_2025.csv  2025  6622493
 ```
 
 ```python
-sync(source, apply=True)
+sync(source.path, download, apply=True)
 source.editions()
 # ['2025']
 ```
@@ -79,11 +81,11 @@ source.editions()
 Each edition is downloaded into a hidden folder `_<edition>.download` of the
 dataset, renamed `<edition>` once all its files are there and checked: an
 interrupted synchronisation resumes at the next call, and never looks like an
-edition (`urbandata_fr.sync.clean(source)` deletes such folders). Once up to
+edition (`urbandata_fr.sync.clean(source.path)` deletes such folders). Once up to
 date, there is nothing to download:
 
 ```python
-sync(source).empty
+sync(source.path, download).empty
 # True
 ```
 
@@ -91,14 +93,14 @@ sync(source).empty
 that the dataset lacks.
 
 ```python
-sync(source, since="2024", apply=True)
+sync(source.path, download, since="2024", apply=True)
 source.editions()
 # ['2024', '2025']
 ```
 
 An edition deleted by the purge of cataloghelpers (`retention` key) is older
-than the latest one, so it is not downloaded again. Run `sync(source,
-apply=True)` again when a new edition is expected: a notebook or a scheduled
+than the latest one, so it is not downloaded again. Call `sync` with
+`apply=True` again when a new edition is expected: a notebook or a scheduled
 task can synchronise every Sources dataset with a `download` key.
 
 ## Convert to Parquet
@@ -171,7 +173,8 @@ data.latest_snapshot().rows
 # 109495
 ```
 
-When the 2026 edition is published, `sync(source, apply=True)` downloads it,
+When the 2026 edition is published, `sync(source.path, download, apply=True)`
+downloads it,
 the loop converts it (and, with `overwrite=True`, the other years again; loop
 on the new editions only to avoid it), and a new snapshot records it; `data.changes()` tells what
 changed since the last one. See the

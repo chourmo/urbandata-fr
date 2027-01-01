@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- **Breaking**: `sync`, `pending` and `clean` no longer take a dataset of a
+  catalog but its folder, and `sync` and `pending` the download configuration:
+  `sync(folder, config)` instead of `sync(dataset)`. With a cataloghelpers
+  dataset: `sync(dataset.path, dataset.metadata()["download"])`. The editions
+  already there are the sub-folders named with an ISO date.
+
 ## 0.9.0 (2026-12-31)
 
 - `convert`: two options for the geographic files read by small areas.

@@ -309,16 +309,17 @@ file is kept, or converted with `convert` when `parquet` is true.
 - Two resources that would be written to the same file are refused before any
   download.
 
-## Synchronisation with a cataloghelpers catalog
+## Synchronisation
 
-A Sources dataset of a [cataloghelpers](https://github.com/chourmo/cataloghelpers)
-catalog describes its download in the `download` key of its `metadata.yaml`:
+`sync` keeps a dataset up to date: a folder with one sub-folder per edition,
+and a download configuration that says where its editions come from:
 
-```yaml
-download:
-  provider: geoplateforme      # or datagouv, openstreetmap, dido (lidarhd, bdortho: below)
-  search: {product: BDTOPO, zone: R93, format: GPKG, title: TOUSTHEMES}
-  options: {extract: true}     # optional: arguments of download
+```python
+download = {
+    "provider": "geoplateforme",  # or datagouv, openstreetmap, dido (lidarhd, bdortho: below)
+    "search": {"product": "BDTOPO", "zone": "R93", "format": "GPKG", "title": "TOUSTHEMES"},
+    "options": {"extract": True},  # optional: arguments of download
+}
 ```
 
 `search` takes the arguments of the `search` method of the provider, `options`
@@ -328,28 +329,29 @@ those of its `download` (except `by_edition` and `strict`, set by `sync`).
 ```python
 from urbandata_fr import sync
 
-dataset = catalog.dataset("BDTOPO/Sources/bdtopo_r93")
-sync(dataset)                   # dry run: files of the editions to download, with their size
-sync(dataset, apply=True)       # downloads
-sync(dataset, since="2024")     # also completes the history since 2024
+sync("bdtopo_r93", download)                  # dry run: files of the editions to download, with their size
+sync("bdtopo_r93", download, apply=True)      # downloads
+sync("bdtopo_r93", download, since="2024")    # also completes the history since 2024
 ```
 
 `sync` only downloads the published editions more recent than the latest
-edition of the dataset (the latest published one if the dataset is empty): an
+edition of the folder (the latest published one if it is empty): an
 edition deleted by the purge of cataloghelpers is not downloaded again. Each
 edition is downloaded into a hidden folder `_<edition>.download` of the
-dataset, renamed `<edition>` once all its files are there and checked; an
+folder, renamed `<edition>` once all its files are there and checked; an
 interrupted download resumes at the next call, and
-`urbandata_fr.sync.clean(dataset)` deletes these folders.
+`urbandata_fr.sync.clean(folder)` deletes these folders.
 
-urbandata-fr does not import cataloghelpers: `sync` only uses the `path`,
-`metadata()` and `editions()` of the dataset. Files without edition (e.g. the
+urbandata-fr does not depend on any catalog: the caller gives the folder and
+the download configuration, wherever they are kept (the tutorial below reads
+them from a [cataloghelpers](https://github.com/chourmo/cataloghelpers)
+catalog). Files without edition (e.g. the
 aggregated data "de 2005 à 2010" of the BAAC) are left out, and
 transport.data.gouv.fr is not supported yet (GTFS are stored by week).
 
 A cache of raster tiles (`provider: lidarhd` or `bdortho`, without `search`) has
-no editions: `sync` accepts it, returns an empty table and leaves the dataset as
-it is, so that a script can synchronise every dataset of a catalog. Its tiles
+no editions: `sync` accepts it, returns an empty table and leaves the folder as
+it is, so that a script can synchronise every dataset it knows. Its tiles
 are downloaded by area with `LidarHD` or `BDOrtho`, and can be limited in size
 by the purge of cataloghelpers (`retention: {max_size: 20 GB}`).
 

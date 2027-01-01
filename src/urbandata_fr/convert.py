@@ -116,8 +116,8 @@ def convert(
     compression_level : int
         ZSTD compression level (1 to 22).
     edition, dataset : str, optional
-        Recorded in the provenance of the source (``dataset`` as
-        ``theme/category/dataset`` of cataloghelpers).
+        Recorded in the provenance of the source (``dataset``: the identifier
+        of the dataset where it is kept).
     overwrite : bool
         Replaces an existing ``dest``.
 

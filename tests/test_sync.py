@@ -1,4 +1,4 @@
-"""Tests of urbandata_fr.sync, with a fake catalog dataset and provider."""
+"""Tests of urbandata_fr.sync, with a dataset folder and a fake provider."""
 
 import hashlib
 from pathlib import Path
@@ -10,28 +10,6 @@ from urbandata_fr import DataGouv, sync, validate_download
 from urbandata_fr.sync import clean, pending
 
 PUBLISHED = {"2024": b"a" * 10, "2025": b"b" * 20, "2026": b"c" * 30}
-
-
-class FakeDataset:
-    """The part of a cataloghelpers Dataset that sync uses."""
-
-    def __init__(self, path: Path, download):
-        self.path = path
-        self.download = download
-        path.mkdir(parents=True, exist_ok=True)
-
-    def metadata(self):
-        return {"title": "t", "download": self.download}
-
-    def editions(self):
-        return sorted(
-            p.name
-            for p in self.path.iterdir()
-            if p.is_dir() and not p.name.startswith("_")
-        )
-
-    def __repr__(self):
-        return "FakeDataset"
 
 
 class FakeDataGouv(DataGouv):
@@ -70,9 +48,15 @@ class FakeDataGouv(DataGouv):
 CONFIG = {"provider": "datagouv", "search": {"dataset": "baac", "title": "f_"}}
 
 
+def editions(folder: Path) -> list[str]:
+    return sorted(p.name for p in folder.iterdir() if not p.name.startswith("_"))
+
+
 @pytest.fixture
-def dataset(tmp_path):
-    return FakeDataset(tmp_path / "baac", CONFIG)
+def folder(tmp_path):
+    path = tmp_path / "baac"
+    path.mkdir()
+    return path
 
 
 @pytest.mark.parametrize(
@@ -106,84 +90,100 @@ def test_validate_download(config, problem):
         assert any(problem in p for p in problems), problems
 
 
-def test_pending_empty_dataset_takes_the_latest(dataset, server):
-    files = pending(dataset, provider=FakeDataGouv(server))
+def test_pending_empty_folder_takes_the_latest(folder, server):
+    files = pending(folder, CONFIG, provider=FakeDataGouv(server))
     assert files["edition"].tolist() == ["2026"]
 
 
-def test_pending_newer_than_local_only(dataset, server):
-    (dataset.path / "2025").mkdir()
-    assert pending(dataset, provider=FakeDataGouv(server))["edition"].tolist() == [
-        "2026"
-    ]
-    (dataset.path / "2026").mkdir()
-    assert pending(dataset, provider=FakeDataGouv(server)).empty
+def test_pending_newer_than_local_only(folder, server):
+    (folder / "2025").mkdir()
+    found = pending(folder, CONFIG, provider=FakeDataGouv(server))
+    assert found["edition"].tolist() == ["2026"]
+    (folder / "2026").mkdir()
+    assert pending(folder, CONFIG, provider=FakeDataGouv(server)).empty
 
 
-def test_pending_since_completes_history(dataset, server):
-    (dataset.path / "2026").mkdir()
-    files = pending(dataset, since="2024", provider=FakeDataGouv(server))
+def test_only_edition_folders_count(folder, server):
+    (folder / "2025").mkdir()
+    (folder / "_docs").mkdir()
+    (folder / "notes").mkdir()
+    (folder / "2027").write_bytes(b"a file, not an edition")
+    found = pending(folder, CONFIG, provider=FakeDataGouv(server))
+    assert found["edition"].tolist() == ["2026"]
+
+
+def test_pending_since_completes_history(folder, server):
+    (folder / "2026").mkdir()
+    files = pending(folder, CONFIG, since="2024", provider=FakeDataGouv(server))
     assert files["edition"].tolist() == ["2024", "2025"]
 
 
-def test_sync_is_a_dry_run_by_default(dataset, server):
-    files = sync(dataset, provider=FakeDataGouv(server))
-    assert len(files) == 1 and list(dataset.path.iterdir()) == []
+def test_sync_is_a_dry_run_by_default(folder, server):
+    files = sync(folder, CONFIG, provider=FakeDataGouv(server))
+    assert len(files) == 1 and list(folder.iterdir()) == []
     assert not server.requests
 
 
-def test_sync_apply(dataset, server):
-    (dataset.path / "2024").mkdir()
-    sync(dataset, apply=True, provider=FakeDataGouv(server))
-    assert dataset.editions() == ["2024", "2025", "2026"]
-    assert (dataset.path / "2026" / "f_2026.csv").read_bytes() == PUBLISHED["2026"]
-    assert not list(dataset.path.glob("_*"))
-    assert sync(dataset, provider=FakeDataGouv(server)).empty  # nothing left
+def test_sync_apply(folder, server):
+    (folder / "2024").mkdir()
+    sync(str(folder), CONFIG, apply=True, provider=FakeDataGouv(server))
+    assert editions(folder) == ["2024", "2025", "2026"]
+    assert (folder / "2026" / "f_2026.csv").read_bytes() == PUBLISHED["2026"]
+    assert not list(folder.glob("_*"))
+    assert sync(folder, CONFIG, provider=FakeDataGouv(server)).empty  # nothing left
 
 
-def test_sync_failure_keeps_no_edition(dataset, server):
+def test_sync_creates_the_folder(tmp_path, server):
+    folder = tmp_path / "new" / "baac"
+    assert len(sync(folder, CONFIG, provider=FakeDataGouv(server))) == 1
+    assert not folder.exists()
+    sync(folder, CONFIG, apply=True, provider=FakeDataGouv(server))
+    assert editions(folder) == ["2026"]
+
+
+def test_sync_failure_keeps_no_edition(folder, server):
     with pytest.raises(OSError, match="downloads failed"):
-        sync(dataset, apply=True, provider=FakeDataGouv(server, broken={"2026"}))
-    assert dataset.editions() == []
-    assert [p.name for p in dataset.path.iterdir()] == ["_2026.download"]
-    assert [p.name for p in clean(dataset)] == ["_2026.download"]
-    assert list(dataset.path.iterdir()) == []
+        sync(folder, CONFIG, apply=True, provider=FakeDataGouv(server, broken={"2026"}))
+    assert editions(folder) == []
+    assert [p.name for p in folder.iterdir()] == ["_2026.download"]
+    assert [p.name for p in clean(folder)] == ["_2026.download"]
+    assert list(folder.iterdir()) == []
 
 
-def test_sync_resumes_an_interrupted_edition(dataset, server):
-    tmp = dataset.path / "_2026.download"
+def test_sync_resumes_an_interrupted_edition(folder, server):
+    tmp = folder / "_2026.download"
     tmp.mkdir()
     (tmp / "f_2026.csv.part").write_bytes(PUBLISHED["2026"][:5])
-    sync(dataset, apply=True, provider=FakeDataGouv(server))
-    assert (dataset.path / "2026" / "f_2026.csv").read_bytes() == PUBLISHED["2026"]
+    sync(folder, CONFIG, apply=True, provider=FakeDataGouv(server))
+    assert (folder / "2026" / "f_2026.csv").read_bytes() == PUBLISHED["2026"]
     assert ("/f_2026.csv", "bytes=5-") in server.requests
 
 
-def test_sync_passes_the_search_arguments(dataset, server):
+def test_sync_passes_the_search_arguments(folder, server):
     provider = FakeDataGouv(server)
-    sync(dataset, provider=provider)
+    sync(folder, CONFIG, provider=provider)
     assert provider.searches == [("baac", "f_")]
 
 
-def test_sync_needs_a_configuration(tmp_path):
-    for download in [None, {}, {"provider": "nope", "search": {}}]:
-        with pytest.raises(ValueError, match="download configuration"):
-            sync(FakeDataset(tmp_path / "x", download))
+@pytest.mark.parametrize("config", [None, {}, {"provider": "nope", "search": {}}])
+def test_sync_needs_a_configuration(folder, config):
+    with pytest.raises(ValueError, match="download configuration"):
+        sync(folder, config)
 
 
 @pytest.mark.parametrize("provider", ["lidarhd", "bdortho"])
-def test_sync_leaves_a_cache_of_tiles(tmp_path, provider):
-    dataset = FakeDataset(tmp_path / "tiles", {"provider": provider})
-    (dataset.path / "tile.tif").write_bytes(b"x")
-    assert validate_download(dataset.download) == []
+def test_sync_leaves_a_cache_of_tiles(folder, provider):
+    config = {"provider": provider}
+    (folder / "tile.tif").write_bytes(b"x")
+    assert validate_download(config) == []
     for files in (
-        sync(dataset),
-        sync(dataset, apply=True),
-        pending(dataset, since="2020"),
+        sync(folder, config),
+        sync(folder, config, apply=True),
+        pending(folder, config, since="2020"),
     ):
         assert files.empty
         assert {"edition", "size", "url"} <= set(files.columns)
-    assert [p.name for p in dataset.path.iterdir()] == ["tile.tif"]
+    assert [p.name for p in folder.iterdir()] == ["tile.tif"]
 
 
 @pytest.mark.parametrize(
