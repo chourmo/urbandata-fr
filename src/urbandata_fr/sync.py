@@ -1,18 +1,18 @@
-"""Download the new editions of a catalog dataset, from its download configuration.
+"""Download the new editions of a dataset, from its download configuration.
 
-The configuration is the ``download`` key of the ``metadata.yaml`` of a
-Sources dataset of cataloghelpers::
+A dataset is a folder with one sub-folder per edition, named with its ISO date
+(``2026``, ``2026-09`` or ``2026-03-15``). The download configuration says where
+its editions come from; the caller gives it, read from wherever it is kept::
 
-    download:
-      provider: geoplateforme          # or datagouv, openstreetmap, dido
-      search: {product: BDTOPO, zone: R93, format: GPKG, title: TOUSTHEMES}
-      options: {extract: true}         # optional, arguments of download
+    {
+        "provider": "geoplateforme",  # or datagouv, openstreetmap, dido
+        "search": {"product": "BDTOPO", "zone": "R93", "format": "GPKG"},
+        "options": {"extract": True},  # optional, arguments of download
+    }
 
-A dataset whose provider is ``lidarhd`` or ``bdortho`` is a cache of raster
-tiles, downloaded by area: it has no editions, and sync leaves it as it is.
-
-urbandata-fr does not import cataloghelpers: ``sync`` only uses the
-``path``, ``metadata()`` and ``editions()`` of the dataset it is given.
+A configuration whose provider is ``lidarhd`` or ``bdortho`` is the one of a
+cache of raster tiles, downloaded by area: it has no editions, and sync leaves
+the folder as it is.
 """
 
 from __future__ import annotations
@@ -20,6 +20,7 @@ from __future__ import annotations
 import inspect
 import os
 import shutil
+from collections.abc import Mapping
 from pathlib import Path
 
 import pandas as pd
@@ -63,8 +64,8 @@ def _parameters(function) -> set[str]:
 
 
 def validate_download(config) -> list[str]:
-    """Problems of a download configuration (the ``download`` key)."""
-    if not isinstance(config, dict):
+    """Problems of a download configuration (an empty list if it is valid)."""
+    if not isinstance(config, Mapping):
         return ["'download' must be a mapping"]
     problems = []
     unknown = set(config) - CONFIG_KEYS
@@ -100,43 +101,53 @@ def validate_download(config) -> list[str]:
     return problems
 
 
-def _config(dataset) -> dict:
-    config = (dataset.metadata() or {}).get("download")
+def _check(config) -> None:
     if not config:
-        raise ValueError(
-            f"{dataset!r} has no download configuration in its metadata.yaml"
-        )
+        raise ValueError("No download configuration was given")
     problems = validate_download(config)
     if problems:
-        raise ValueError(
-            f"Invalid download configuration of {dataset!r}: {'; '.join(problems)}"
-        )
-    return config
+        raise ValueError(f"Invalid download configuration: {'; '.join(problems)}")
+
+
+def _local_editions(folder: Path) -> list[str]:
+    """Sorted names of the edition folders of a dataset (none if it is absent)."""
+    if not folder.is_dir():
+        return []
+    return sorted(
+        p.name for p in folder.iterdir() if p.is_dir() and EDITION.fullmatch(p.name)
+    )
 
 
 def pending(
-    dataset, since: str | None = None, provider: Provider | None = None
+    folder: str | os.PathLike,
+    config: Mapping,
+    since: str | None = None,
+    provider: Provider | None = None,
 ) -> pd.DataFrame:
     """Files of the published editions that sync would download.
 
     Nothing for a cache of tiles (providers of ``TILE_PROVIDERS``). Else, the
-    editions more recent than the latest edition of the dataset (the
-    latest published one if the dataset has none); with ``since``, all the
-    published editions from ``since`` on that the dataset lacks.
+    editions more recent than the latest edition of the folder (the
+    latest published one if it has none); with ``since``, all the
+    published editions from ``since`` on that the folder lacks.
 
     Parameters
     ----------
-    dataset : cataloghelpers.Dataset
-        A Sources dataset with a download configuration.
+    folder : path
+        The folder of the dataset, with one sub-folder per edition.
+    config : mapping
+        The download configuration: ``provider``, ``search`` and, optionally,
+        ``options``.
     since : str, optional
         First edition to consider, e.g. "2024": completes the history.
     provider : Provider, optional
         The provider to use (e.g. with another timeout); by default one of
         the class given by the configuration.
     """
-    config = _config(dataset)
+    _check(config)
+    folder = Path(folder)
     if config["provider"] in TILE_PROVIDERS:
-        log.info("%r is a cache of tiles: nothing to synchronise", dataset)
+        log.info("%s is a cache of tiles: nothing to synchronise", folder)
         return pd.DataFrame(columns=_CACHE_COLUMNS)
     provider = provider or PROVIDERS[config["provider"]]()
     found = provider.search(**config["search"])
@@ -145,7 +156,7 @@ def pending(
         log.warning("%d files without edition are left out", int(missing.sum()))
     found = found[~missing]
     published = sorted(found["edition"].unique())
-    local = dataset.editions()
+    local = _local_editions(folder)
     if since is not None:
         wanted = [e for e in published if e >= since and e not in local]
     elif local:
@@ -156,27 +167,31 @@ def pending(
 
 
 def sync(
-    dataset,
+    folder: str | os.PathLike,
+    config: Mapping,
     apply: bool = False,
     since: str | None = None,
     provider: Provider | None = None,
 ) -> pd.DataFrame:
-    """Downloads the new editions of a catalog dataset, with ``apply=True``.
+    """Downloads the new editions of a dataset, with ``apply=True``.
 
     Without ``apply``, only returns the files that would be downloaded (see
     ``pending``), with their edition and size. With ``apply``, each edition
-    is downloaded in a hidden folder ``_<edition>.download`` of the dataset,
-    renamed ``<edition>`` once all its files are there: an interrupted
+    is downloaded in a hidden folder ``_<edition>.download`` of the dataset
+    folder, renamed ``<edition>`` once all its files are there: an interrupted
     download resumes at the next call and never looks like an edition.
 
     Parameters
     ----------
-    dataset : cataloghelpers.Dataset
-        A Sources dataset whose metadata.yaml has a ``download`` key.
+    folder : path
+        The folder of the dataset; ``apply=True`` creates it if needed.
+    config : mapping
+        The download configuration: ``provider``, ``search`` and, optionally,
+        ``options``.
     apply : bool
         Download; otherwise only list.
     since : str, optional
-        Also download the editions from ``since`` on that the dataset lacks.
+        Also download the editions from ``since`` on that the folder lacks.
     provider : Provider, optional
         The provider to use instead of a new one of the configured class.
 
@@ -189,18 +204,18 @@ def sync(
     Raises
     ------
     ValueError
-        If the dataset has no valid download configuration.
+        If the download configuration is missing or invalid.
     OSError
         If a download failed (the editions already renamed stay).
     """
-    config = _config(dataset)
+    _check(config)
     if config["provider"] in TILE_PROVIDERS:
-        return pending(dataset)
+        return pending(folder, config)
     provider = provider or PROVIDERS[config["provider"]]()
-    files = pending(dataset, since=since, provider=provider)
+    files = pending(folder, config, since=since, provider=provider)
     if not apply:
         return files
-    root = Path(dataset.path)
+    root = Path(folder)
     for edition, rows in files.groupby("edition", sort=True):
         if not EDITION.fullmatch(str(edition)):
             raise ValueError(f"Edition {edition!r} is not an ISO date")
@@ -208,7 +223,7 @@ def sync(
         if target.exists():
             raise FileExistsError(f"{target} already exists")
         tmp = root / f"_{edition}.download"
-        log.info("Downloading edition %s (%d files) of %r", edition, len(rows), dataset)
+        log.info("Downloading edition %s (%d files) in %s", edition, len(rows), root)
         provider.download(tmp, resources=rows, strict=True, **config.get("options", {}))
         leftovers = list(tmp.glob("*.part"))
         if leftovers:
@@ -217,9 +232,9 @@ def sync(
     return files
 
 
-def clean(dataset) -> list[Path]:
+def clean(folder: str | os.PathLike) -> list[Path]:
     """Deletes the folders of interrupted syncs (``_<edition>.download``)."""
-    folders = sorted(Path(dataset.path).glob("_*.download"))
-    for folder in folders:
-        shutil.rmtree(folder)
-    return folders
+    leftovers = sorted(Path(folder).glob("_*.download"))
+    for leftover in leftovers:
+        shutil.rmtree(leftover)
+    return leftovers

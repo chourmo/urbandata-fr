@@ -41,8 +41,8 @@ rows of a search.
 .. autoclass:: Provider
    :members:
 
-Synchronisation with a catalog
-------------------------------
+Synchronisation
+---------------
 
 .. autofunction:: sync
 

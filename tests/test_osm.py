@@ -242,17 +242,6 @@ def test_checksum(geofabrik, server, tmp_path):
         geofabrik.download(tmp_path, resources=found.tail(1), strict=True)
 
 
-class Dataset:
-    def __init__(self, path, config):
-        self.path, self.config = path, config
-
-    def metadata(self):
-        return {"download": self.config}
-
-    def editions(self):
-        return sorted(p.name for p in self.path.iterdir() if p.name[0] != "_")
-
-
 def test_sync(geofabrik, tmp_path):
     config = {
         "provider": "openstreetmap",
@@ -260,12 +249,12 @@ def test_sync(geofabrik, tmp_path):
         "options": {"tags": PARKING, "columns": ["amenity", "access"]},
     }
     assert validate_download(config) == []
-    dataset = Dataset(tmp_path, config)
-    assert sync(dataset, provider=geofabrik)["edition"].tolist() == ["2026-12-29"]
-    sync(dataset, apply=True, provider=geofabrik)
+    found = sync(tmp_path, config, provider=geofabrik)
+    assert found["edition"].tolist() == ["2026-12-29"]
+    sync(tmp_path, config, apply=True, provider=geofabrik)
     [path] = tmp_path.glob("2026-12-29/*")
     assert "access" in gpd.read_parquet(path)
-    assert sync(dataset, provider=geofabrik).empty
+    assert sync(tmp_path, config, provider=geofabrik).empty
 
 
 @pytest.mark.network
